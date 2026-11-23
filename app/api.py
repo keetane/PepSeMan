@@ -14,6 +14,8 @@ from fastapi import Body, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from rdkit import Chem
+from rdkit.Chem import rdDepictor
 
 from app.chemistry import Residue, aligned_pair_svgs, parent_scaffold_svg, residue_building_block_svg, structure_svg
 from app.config import MMP_ENGINE_VERSION, PARSER_VERSION, STANDARDIZATION_VERSION, settings
@@ -899,16 +901,153 @@ def restore_revision(project_id: int, revision_id: int) -> dict[str, Any]:
         }
 
 
+class PredictionRequest(BaseModel):
+    reference_hash: str
+    sequence: str | None = None
+
+
 class ExportRequest(BaseModel):
     structure_hashes: list[str] = []
     mode: str = "measurement_rows"
+    predictions: list[PredictionRequest] = []
+
+
+@app.post("/api/projects/{project_id}/predict")
+def predict_sequence(project_id: int, payload: PredictionRequest) -> dict[str, Any]:
+    from app.prediction import predict
+    with connect() as db:
+        require_project(db, project_id)
+        parser, engine = analysis_versions(db, project_id)
+        parent = db.execute("""SELECT m.canonical_isomeric_smiles FROM molecules m
+            JOIN project_molecules pm ON pm.molecule_id=m.molecule_id
+            WHERE pm.project_id=? AND pm.active=1 AND m.structure_hash=?""",
+            (project_id, payload.reference_hash)).fetchone()
+        if parent is None:
+            raise HTTPException(404, "Parent is not in this project")
+        aliases = sequence_aliases(db)
+        candidates = []
+        library = []
+        for row in db.execute("""SELECT r.position, d.decomposition_json, m.canonical_isomeric_smiles
+            FROM residues r JOIN molecules m ON m.structure_hash=r.structure_hash
+            JOIN decompositions d ON d.structure_hash=r.structure_hash AND d.parser_version=r.parser_version
+            WHERE r.parser_version=? AND d.status='accepted' GROUP BY r.variant_hash""", (parser,)):
+            decomposition = json.loads(row['decomposition_json'])
+            position = row['position']
+            if any(end['kind'] == 'residue' and end['position'] == position
+                   for link in decomposition.get('cyclization_links', []) for end in (link['first'], link['second'])):
+                continue
+            residue = decomposition['residues'][position - 1]
+            library.append({'token': residue_token(residue, aliases), 'variant_hash': residue['variant_hash'],
+                            'smiles': row['canonical_isomeric_smiles'], 'partner_position': position})
+        for row in db.execute(PAIR_SELECT + " AND (p.first_structure_hash=? OR p.second_structure_hash=?)",
+                              (project_id, engine, payload.reference_hash, payload.reference_hash)):
+            if row['site_kind'] != 'residue' or row['delta_activity'] is None or not row['assay_id'] or not row['endpoint']:
+                continue
+            reverse = row['second_structure_hash'] == payload.reference_hash
+            partner_hash = row['first_structure_hash'] if reverse else row['second_structure_hash']
+            position = (row['second_site_position'] or row['site_position']) if reverse else row['site_position']
+            partner_position = row['site_position'] if reverse else (row['second_site_position'] or row['site_position'])
+            raw = db.execute("SELECT decomposition_json FROM decompositions WHERE structure_hash=? AND parser_version=?",
+                             (partner_hash, parser)).fetchone()
+            residue = json.loads(raw[0])['residues'][partner_position - 1]
+            candidates.append({'position': position, 'partner_position': partner_position,
+                'variant_hash': residue['variant_hash'], 'token': residue_token(residue, aliases),
+                'smiles': row['before_smiles'] if reverse else row['after_smiles'],
+                'delta': -row['delta_activity'] if reverse else row['delta_activity'],
+                'parent_activity': row['after_activity'] if reverse else row['before_activity'],
+                'assay_id': row['assay_id'], 'endpoint': row['endpoint'], 'pair_key': row['pair_key']})
+    if payload.sequence is not None and not payload.sequence.strip():
+        raise HTTPException(422, "Sequence must not be empty")
+    if payload.sequence is not None and len(payload.sequence) > 2000:
+        raise HTTPException(422, "Sequence is too long")
+    try:
+        return predict(parent[0], payload.sequence, candidates, aliases, library)
+    except (ValueError, RuntimeError) as error:
+        raise HTTPException(422, str(error)) from error
+
+
+class StructureExportRequest(BaseModel):
+    structure_hashes: list[str]
+    format: str
+    predictions: list[PredictionRequest] = []
+
+
+def prediction_export_rows(project_id: int, requests: list[PredictionRequest]) -> list[dict]:
+    if len(requests) > 100:
+        raise HTTPException(422, "Select at most 100 predictions per export")
+    result = []
+    seen = set()
+    for request in requests:
+        value = predict_sequence(project_id, request)
+        identity = (request.reference_hash, value['smiles'])
+        if identity in seen:
+            continue
+        seen.add(identity)
+        result.append({
+            'source_molecule_id': f'predicted-{len(result) + 1}',
+            'structure_hash': hashlib.sha256(value['smiles'].encode()).hexdigest(),
+            'canonical_isomeric_smiles': value['smiles'], 'sequence': value['sequence'],
+            'status': 'predicted', 'prediction_method': 'additive MMP' if value['predicted_value'] is not None else 'unavailable',
+            'prediction_reason': value['prediction_reason'],
+            'reference_hash': request.reference_hash,
+            **{key: value[key] for key in ('predicted_value', 'delta_activity', 'molecular_weight',
+                'delta_mw', 'logp', 'tpsa', 'hbd', 'hba', 'assay_id', 'endpoint', 'warning')},
+            'evidence': json.dumps(value['evidence']),
+        })
+    return result
+
+
+@app.post("/api/projects/{project_id}/export/structures")
+def export_structures(project_id: int, payload: StructureExportRequest) -> Response:
+    if payload.format not in {"smiles", "sdf"} or not 0 < len(payload.structure_hashes) + len(payload.predictions) <= 5000:
+        raise HTTPException(422, "Select 1–5000 structures and a supported format")
+    hashes = list(dict.fromkeys(payload.structure_hashes))
+    if any(not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes):
+        raise HTTPException(422, "Invalid structure hash")
+    with connect() as db:
+        require_project(db, project_id)
+        placeholders = ",".join("?" for _ in hashes)
+        rows = db.execute(
+            f"""SELECT m.structure_hash, m.canonical_isomeric_smiles,
+                       MIN(pm.source_molecule_id) AS source_molecule_id
+                FROM project_molecules pm JOIN molecules m ON m.molecule_id=pm.molecule_id
+                WHERE pm.project_id=? AND pm.active=1 AND m.structure_hash IN ({placeholders})
+                GROUP BY m.structure_hash, m.canonical_isomeric_smiles""",
+            (project_id, *hashes),
+        ).fetchall()
+    by_hash = {row["structure_hash"]: row for row in rows}
+    if len(by_hash) != len(hashes):
+        raise HTTPException(404, "Selected structure is not in this project")
+    export_rows = [dict(by_hash[key]) for key in hashes] + prediction_export_rows(project_id, payload.predictions)
+    if payload.format == "smiles":
+        body = "".join(f'{row["canonical_isomeric_smiles"]}\t{row["source_molecule_id"]}\n' for row in export_rows)
+        return Response(body, media_type="text/plain; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="project-{project_id}-selected.smi"'})
+    output = io.StringIO()
+    writer = Chem.SDWriter(output)
+    try:
+        for row in export_rows:
+            molecule = Chem.MolFromSmiles(row["canonical_isomeric_smiles"])
+            if molecule is None:
+                raise HTTPException(422, "Selected structure cannot be written as SDF")
+            rdDepictor.Compute2DCoords(molecule)
+            molecule.SetProp("_Name", row["source_molecule_id"])
+            for key, value in row.items():
+                if value is not None:
+                    molecule.SetProp(key, str(value))
+            writer.write(molecule)
+    finally:
+        writer.close()
+    return Response(output.getvalue(), media_type="chemical/x-mdl-sdfile", headers={"Content-Disposition": f'attachment; filename="project-{project_id}-selected.sdf"'})
 
 
 @app.post("/api/projects/{project_id}/export")
 def export_csv(project_id: int, payload: ExportRequest) -> Response:
     if payload.mode not in {"measurement_rows", "unique_compounds", "selected_compounds"}:
         raise HTTPException(422, "Unsupported export mode")
-    if payload.mode == "selected_compounds" and not payload.structure_hashes:
+    if payload.predictions and payload.mode != "selected_compounds":
+        raise HTTPException(422, "Predictions require selected compounds export")
+    predicted_rows = prediction_export_rows(project_id, payload.predictions)
+    if payload.mode == "selected_compounds" and not payload.structure_hashes and not predicted_rows:
         raise HTTPException(422, "Selected compounds export requires structure hashes")
     with connect() as db:
         require_project(db, project_id)
@@ -916,6 +1055,8 @@ def export_csv(project_id: int, payload: ExportRequest) -> Response:
         aliases = sequence_aliases(db)
         params: list[Any] = [project_id]
         structure_filter = ""
+        if payload.mode == 'selected_compounds' and not payload.structure_hashes:
+            structure_filter = " AND 0"
         if payload.structure_hashes:
             placeholders = ",".join("?" for _ in payload.structure_hashes)
             structure_filter = f" AND m.structure_hash IN ({placeholders})"
@@ -956,7 +1097,7 @@ def export_csv(project_id: int, payload: ExportRequest) -> Response:
                 params,
             ).fetchall()
     output = io.StringIO()
-    if rows:
+    if rows or predicted_rows:
         export_rows = []
         for row in rows:
             item = dict(row)
@@ -965,7 +1106,13 @@ def export_csv(project_id: int, payload: ExportRequest) -> Response:
                 item["sequence"] = sequence_from_decomposition(json.loads(decomposition_json), aliases) if decomposition_json else ""
                 item["cyclization_links_json"] = item["cyclization_links_json"] or "[]"
             export_rows.append(item)
-        writer = csv.DictWriter(output, fieldnames=export_rows[0].keys())
+        if predicted_rows:
+            if not payload.structure_hashes:
+                export_rows = []
+            for item in export_rows:
+                item['prediction_method'] = ''
+            export_rows.extend(predicted_rows)
+        writer = csv.DictWriter(output, fieldnames=list(dict.fromkeys(key for item in export_rows for key in item)))
         writer.writeheader()
         writer.writerows(export_rows)
     return Response(

@@ -83,9 +83,30 @@ test("selected sequence filters table and scatter, then opens its pair detail", 
   const converted = { ...original, structure_hash: "paired-hash", molecular_weight: 514, canonical_isomeric_smiles: "converted-smiles", residues: [residue("amino acid", "N"), ...original.residues.slice(1)] };
   const apiRequests: string[] = [];
   let exportPayload: { structure_hashes: string[]; mode: string } | undefined;
+  const structureExports: { structure_hashes: string[]; format: string }[] = [];
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     apiRequests.push(`${url.pathname}${url.search}`);
+    if (url.pathname.endsWith('/predict')) {
+      const payload = route.request().postDataJSON();
+      if (payload.sequence === '[Ac]AA[UNKNOWN]AA') {
+        await route.fulfill({ status: 422, json: { detail: 'Unknown residue [UNKNOWN] at position 3' } });
+        return;
+      }
+      const sequence = payload.sequence || '[Ac]AAPAA';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="20"/></svg>';
+      await route.fulfill({ json: { sequence, parent_sequence: '[Ac]AAPAA', smiles: 'CC', scaffold_svg: svg, delta_activity: payload.sequence ? 0.5 : 0, predicted_value: 7.5, molecular_weight: 500, delta_mw: 0, logp: 1, tpsa: 100, hbd: 5, hba: 6, evidence: [], warning: 'Additive estimate', assay_id: 'assay', endpoint: 'IC50', viewer: {
+        is_prediction: true, before: original, after: converted, parent_sequence: sequence, changed_positions: [3],
+        site_kind: 'residue', site_position: 3, partner_site_position: 3, blocks: [], scaffold_svg: svg,
+        evidence: [], properties: { after_chembl_value: 7.5, delta_chembl_value: .5, after_mw: 500 },
+      } } });
+      return;
+    }
+    if (url.pathname.endsWith("/export/structures")) {
+      structureExports.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, contentType: "text/plain", body: "exported structure" });
+      return;
+    }
     if (url.pathname.endsWith("/export")) {
       exportPayload = route.request().postDataJSON();
       await route.fulfill({ status: 200, contentType: "text/csv", body: "structure_hash\nreference-hash\npaired-hash\n" });
@@ -151,6 +172,77 @@ test("selected sequence filters table and scatter, then opens its pair detail", 
   await page.getByRole("button", { name: "Export parent + selected molecules" }).click();
   await download;
   expect(exportPayload).toEqual({ structure_hashes: [reference, "paired-hash"], mode: "selected_compounds" });
+  for (const [format, extension] of [["SMILES", "smi"], ["SDF", "sdf"]] as const) {
+    const structureDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: `Export ${format}` }).click();
+    expect((await structureDownload).suggestedFilename()).toBe(`project-1-selected.${extension}`);
+  }
+  expect(structureExports).toEqual([
+    { structure_hashes: ["paired-hash"], format: "smiles" },
+    { structure_hashes: ["paired-hash"], format: "sdf" },
+  ]);
+  await page.getByRole('button', { name: 'New sequence', exact: true }).click();
+  const draft = page.locator('.prediction-row');
+  await expect(draft).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.analysis-lower')).toContainText('[Ac]AAPAA');
+  await page.getByRole('row').filter({ hasText: 'pair-1' }).click();
+  await expect(draft).toHaveAttribute('aria-selected', 'false');
+  await draft.locator('td').nth(2).click();
+  await expect(draft).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Pair detail · Predicted', exact: true })).toBeVisible();
+  await expect(draft).toContainText('predicted: 0');
+  await draft.getByRole('button', { name: '[Ac]AAPAA', exact: true }).dblclick();
+  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).fill('[Ac]AAVAA');
+  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).press('Enter');
+  await expect(draft).toContainText('[Ac]AAVAA');
+  await expect(draft).toContainText('predicted: 0.5');
+  await expect(draft.getByRole('img', { name: 'Predicted scaffold preview' })).toBeAttached();
+  await draft.getByRole('checkbox').check();
+  for (const name of ['Export parent + selected molecules', 'Export SMILES', 'Export SDF']) {
+    const exported = page.waitForEvent('download');
+    await page.getByRole('button', { name, exact: true }).click();
+    await exported;
+  }
+  expect(exportPayload).toMatchObject({ predictions: [{ reference_hash: reference, sequence: '[Ac]AAVAA' }] });
+  expect(structureExports.slice(-2)).toEqual([
+    { structure_hashes: ['paired-hash'], format: 'smiles', predictions: [{ reference_hash: reference, sequence: '[Ac]AAVAA' }] },
+    { structure_hashes: ['paired-hash'], format: 'sdf', predictions: [{ reference_hash: reference, sequence: '[Ac]AAVAA' }] },
+  ]);
+  const predictedColumn = (name: string) => page.locator('.analysis-upper thead th').allTextContents().then((names) => names.findIndex((value) => value.trim() === name));
+  await expect(draft.locator('td').nth(await predictedColumn('molecular weight'))).toHaveText('500');
+  await expect(draft.locator('td').nth(await predictedColumn('logp'))).toHaveText('1');
+  await draft.getByRole('button', { name: '[Ac]AAVAA', exact: true }).dblclick();
+  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).fill('[Ac]AA[UNKNOWN]AA');
+  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).press('Enter');
+  await expect(draft).toContainText('[Ac]AA[UNKNOWN]AA');
+  await expect(draft).toContainText('Structure unavailable: Unknown residue');
+  await expect(draft.locator('td').nth(await predictedColumn('molecular weight'))).toHaveText('—');
+  await expect(draft.getByRole('checkbox')).toBeDisabled();
+  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: 'New sequence', exact: true }).click();
+  const predictions = page.locator('.prediction-row');
+  await expect(predictions).toHaveCount(13);
+  for (const i of [0, 12, 5, 1, 11]) {
+    await predictions.nth(i).locator('td').nth(2).click();
+    await expect(predictions.nth(i)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.prediction-row.selected-row')).toHaveCount(1);
+  }
+  const last = predictions.nth(12);
+  await last.getByRole('button', { name: '[Ac]AAPAA', exact: true }).dblclick();
+  const inline = last.getByRole('textbox', { name: 'Edit predicted sequence' });
+  await inline.fill('[Ac]AAVAA');
+  await page.locator('.detail-topline').first().click();
+  await expect(inline).toHaveValue('[Ac]AAVAA');
+  await inline.press('Escape');
+  await expect(last).toContainText('[Ac]AAPAA');
+  await last.getByRole('checkbox').check();
+  await last.getByRole('button', { name: 'Delete predicted sequence' }).click();
+  await expect(predictions).toHaveCount(12);
+  await predictions.nth(4).locator('td').nth(2).click();
+  await expect(predictions.nth(4)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.prediction-editor')).toHaveCount(0);
+  const addBox = await page.getByRole('button', { name: 'New sequence', exact: true }).boundingBox();
+  const exportBox = await page.getByRole('button', { name: 'Export SMILES', exact: true }).boundingBox();
+  expect(addBox!.x).toBeLessThan(exportBox!.x);
   await page.getByRole("row").filter({ hasText: "pair-1" }).click();
   await expect(page.getByRole("heading", { name: "Original BB", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Convert BB", exact: true })).toBeVisible();

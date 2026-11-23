@@ -34,6 +34,50 @@ export default function App() {
   const [reference, setReference] = useState(initial.reference);
   const [analysisView, setAnalysisView] = useState<AnalysisView>("MMP Table");
   const [selectedPairs, setSelectedPairs] = useState<Map<string, string>>(new Map());
+  const [draftRows, setDraftRows] = useState<Row[]>([]);
+  const [activeDraftId, setActiveDraftId] = useState("");
+  const activeDraft = draftRows.find((row) => row.draft_id === activeDraftId);
+  const draftScope = useRef("");
+  draftScope.current = `${projectId}:${reference}`;
+  const selectedPredictions = draftRows.filter((row) => row.selected && row.smiles && !row.error);
+  const predictionPayload = selectedPredictions.map((row) => ({ reference_hash: reference, sequence: String(row.sequence) }));
+  const exportCount = selectedPairs.size + selectedPredictions.length;
+  const toggleDraft = (draft: Row) => setDraftRows((rows) => rows.map((row) => row.draft_id === draft.draft_id ? { ...row, selected: !row.selected } : row));
+  useEffect(() => { setDraftRows([]); setActiveDraftId(""); }, [projectId, reference]);
+  const addSequence = async () => {
+    const scope = draftScope.current;
+    try {
+      const result = await api<Row>(`/api/projects/${projectId}/predict`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference_hash: reference }) });
+      const draftId = crypto.randomUUID();
+      if (draftScope.current !== scope) return;
+      setDraftRows((rows) => [...rows, { ...result, draft_id: draftId }]);
+      setActiveDraftId(draftId);
+    } catch (error) { setMessage(String(error)); }
+  };
+  const deleteDraft = (draft: Row) => {
+    setDraftRows((rows) => rows.filter((row) => row.draft_id !== draft.draft_id));
+    if (activeDraftId === draft.draft_id) { setActiveDraftId(""); setPairKey(""); }
+  };
+  const predictDraft = async (draft: Row, input: string) => {
+    const draftId = draft.draft_id;
+    const sequence = input.trim();
+    const requestId = crypto.randomUUID();
+    const scope = draftScope.current;
+    setDraftRows((rows) => rows.map((row) => row.draft_id === draftId ? {
+      draft_id: draftId, request_id: requestId, sequence, parent_sequence: row.parent_sequence, prediction_status: "pending",
+    } : row));
+    setActiveDraftId(String(draftId));
+    try {
+      const result = await api<Row>(`/api/projects/${projectId}/predict`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference_hash: reference, sequence }) });
+      if (draftScope.current !== scope) return;
+      setDraftRows((rows) => rows.map((row) => row.draft_id === draftId && row.request_id === requestId ? { ...result, draft_id: row.draft_id, selected: !!draft.selected } : row));
+    } catch (error) {
+      let reason = String(error);
+      try { reason = JSON.parse((error as Error).message).detail || reason; } catch { /* plain-text failure */ }
+      if (draftScope.current !== scope) return;
+      setDraftRows((rows) => rows.map((row) => row.draft_id === draftId && row.request_id === requestId ? { ...row, prediction_status: "failed", error: reason } : row));
+    }
+  };
   const referenceRef = useRef(reference);
   referenceRef.current = reference;
   const [message, setMessage] = useState("");
@@ -61,6 +105,8 @@ export default function App() {
   }, [projectId, tab, pairKey, reference, displayOrigin]);
 
   const choosePair = (row: Row) => {
+    if (row.draft_id) { setActiveDraftId(String(row.draft_id)); return; }
+    setActiveDraftId("");
     setPairKey(String(row.pair_key));
   };
   const updatePairSelection = (keys: Set<string>, rows: Row[]) => {
@@ -73,6 +119,7 @@ export default function App() {
     });
   };
   const selectAllPairs = async (checked: boolean) => {
+    setDraftRows((rows) => rows.map((row) => ({ ...row, selected: checked && !!row.smiles && !row.error })));
     if (!checked) { setSelectedPairs(new Map()); return; }
     if (!reference) return;
     const selectedReference = reference;
@@ -83,12 +130,28 @@ export default function App() {
     } catch { setMessage("Could not select all MMP pairs."); }
   };
   const exportSelectedPairs = async () => {
-    if (!reference || !selectedPairs.size) return;
+    if (!reference || !exportCount) return;
     const structureHashes = [...new Set([reference, ...selectedPairs.values()])];
-    const response = await fetch(`/api/projects/${projectId}/export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structure_hashes: structureHashes, mode: "selected_compounds" }) });
+    const response = await fetch(`/api/projects/${projectId}/export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structure_hashes: structureHashes, mode: "selected_compounds", ...(predictionPayload.length ? { predictions: predictionPayload } : {}) }) });
     if (!response.ok) { setMessage("Selected compounds could not be exported."); return; }
     const href = URL.createObjectURL(await response.blob());
     const anchor = document.createElement("a"); anchor.href = href; anchor.download = `project-${projectId}-selected-compounds.csv`; anchor.click(); URL.revokeObjectURL(href);
+  };
+  const exportSelectedStructures = async (format: "smiles" | "sdf") => {
+    if (!exportCount) return;
+    try {
+      const response = await fetch(`/api/projects/${projectId}/export/structures`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ structure_hashes: [...new Set(selectedPairs.values())], format, ...(predictionPayload.length ? { predictions: predictionPayload } : {}) }),
+      });
+      if (!response.ok) throw new Error("Export failed");
+      const href = URL.createObjectURL(await response.blob());
+      const anchor = document.createElement("a");
+      anchor.href = href;
+      anchor.download = `project-${projectId}-selected.${format === "smiles" ? "smi" : "sdf"}`;
+      anchor.click();
+      URL.revokeObjectURL(href);
+    } catch { setMessage(`Selected molecules could not be exported as ${format.toUpperCase()}.`); }
   };
   const selectedProject = projects.find((item) => item.project_id === projectId);
 
@@ -123,12 +186,12 @@ export default function App() {
             <DataTable endpoint={`/api/projects/${projectId}/decompositions?value_metric=${valueMetric}&sequence_filter=${encodeURIComponent(sequenceSearch)}&cyclization_type=${cyclizationFilter}`} refreshKey={refresh} onRowClick={(row) => { if (row.status === "accepted") { setReference(String(row.structure_hash)); setPairKey(""); setDisplayOrigin(1); setSelectedPairs(new Map()); } }} activeRowKey="structure_hash" activeRowValue={reference} navigationLabel="R Decomposition rows" stickyColumns={["source_molecule_id", "n_pairs", "value"]} autoSelectFirst unpaginated />
           </Workspace>
           <div className="analysis-right">
-            {reference && pairKey ? <PairDetail projectId={projectId} pairKey={pairKey} reference={reference} displayOrigin={displayOrigin} setDisplayOrigin={setDisplayOrigin} /> :
+            {activeDraft ? activeDraft.viewer ? <PairDetailView detail={activeDraft.viewer} displayOrigin={displayOrigin} setDisplayOrigin={setDisplayOrigin} /> : <section className="panel analysis-lower"><div className="detail-topline"><h2>Pair detail · Predicted</h2></div><p>{String(activeDraft.sequence)}</p><div className="notice" role="status">{String(activeDraft.error ?? "Calculating…")}</div></section> : reference && pairKey ? <PairDetail projectId={projectId} pairKey={pairKey} reference={reference} displayOrigin={displayOrigin} setDisplayOrigin={setDisplayOrigin} /> :
               <section className="panel analysis-lower"><div className="detail-topline"><h2>Pair detail</h2><span>Scaffold · Original BB · Convert BB · Properties</span></div><div className="empty">Select a pair from the table or scatter plot below.</div></section>}
             <section className="panel analysis-upper">
-              <div className="subtabs" role="tablist" aria-label="MMP views"><button role="tab" aria-selected={analysisView === "MMP Table"} onClick={() => setAnalysisView("MMP Table")}>MMP Table</button><button role="tab" aria-selected={analysisView === "Scatter Plot"} onClick={() => setAnalysisView("Scatter Plot")}>Scatter Plot</button><div className="mmp-export"><span>{selectedPairs.size} selected</span><button type="button" disabled={!reference || !selectedPairs.size} onClick={exportSelectedPairs}>Export parent + selected molecules</button></div></div>
+              <div className="subtabs" role="tablist" aria-label="MMP views"><button role="tab" aria-selected={analysisView === "MMP Table"} onClick={() => setAnalysisView("MMP Table")}>MMP Table</button><button role="tab" aria-selected={analysisView === "Scatter Plot"} onClick={() => setAnalysisView("Scatter Plot")}>Scatter Plot</button><div className="mmp-export"><button type="button" disabled={!reference} onClick={addSequence}>New sequence</button><span>{exportCount} selected</span><button type="button" disabled={!reference || !exportCount} onClick={exportSelectedPairs}>Export parent + selected molecules</button><button type="button" disabled={!reference || !exportCount} onClick={() => exportSelectedStructures("smiles")}>Export SMILES</button><button type="button" disabled={!reference || !exportCount} onClick={() => exportSelectedStructures("sdf")}>Export SDF</button></div></div>
               {!reference ? <div className="empty">Select an accepted reference sequence on the left.</div> : analysisView === "MMP Table" ?
-                <DataTable key={reference} endpoint={`/api/projects/${projectId}/pairs?reference_hash=${encodeURIComponent(reference)}`} refreshKey={refresh} onRowClick={choosePair} activeRowKey="pair_key" activeRowValue={pairKey} navigationLabel="MMP Table rows" selectionKey="pair_key" selectedKeys={new Set(selectedPairs.keys())} onSelectionChange={updatePairSelection} onSelectAll={selectAllPairs} leadingColumns={pairLeadingColumns} autoSelectFirst resizableColumns /> :
+                <DataTable key={reference} draftRows={draftRows} onCommitDraft={predictDraft} onDeleteDraft={deleteDraft} onToggleDraft={toggleDraft} endpoint={`/api/projects/${projectId}/pairs?reference_hash=${encodeURIComponent(reference)}`} refreshKey={refresh} onRowClick={choosePair} activeRowKey="pair_key" activeRowValue={activeDraftId || pairKey} navigationLabel="MMP Table rows" selectionKey="pair_key" selectedKeys={new Set(selectedPairs.keys())} onSelectionChange={updatePairSelection} onSelectAll={selectAllPairs} leadingColumns={pairLeadingColumns} autoSelectFirst resizableColumns /> :
                 <Scatter projectId={projectId} reference={reference} choosePair={choosePair} refresh={refresh} />}
             </section>
           </div>
@@ -281,6 +344,10 @@ function PairDetail({ projectId, pairKey, reference, displayOrigin, setDisplayOr
   }, [projectId, pairKey, reference]);
   if (error) return <section className="panel analysis-lower"><div className="detail-topline"><h2>Pair detail</h2></div><div className="notice error">{error}</div></section>;
   if (!detail) return <section className="panel analysis-lower"><div className="detail-topline"><h2>Pair detail</h2></div><div className="empty">Loading…</div></section>;
+  return <PairDetailView detail={detail} displayOrigin={displayOrigin} setDisplayOrigin={setDisplayOrigin} />;
+}
+
+function PairDetailView({ detail, displayOrigin, setDisplayOrigin }: { detail: any; displayOrigin: number; setDisplayOrigin: (value: number) => void }) {
   const before = detail.before.residues as Row[];
   const after = detail.after.residues as Row[];
   const site = Number(detail.site_position);
@@ -290,17 +357,17 @@ function PairDetail({ projectId, pairKey, reference, displayOrigin, setDisplayOr
   const links = (detail.cyclization_links ?? []) as { kind: string; first: { kind: string; position: number }; second: { kind: string; position: number } }[];
   const cyclicBackbone = detail.backbone_kind === "head_to_tail";
   return <section className="panel analysis-lower">
-    <div className="detail-topline"><h2>Pair detail</h2><span>{detail.site_kind === "residue" ? `Residue ${site}` : detail.site_kind} · {String(properties.before_reference ?? "reference")} → {String(properties.after_reference ?? "pair")}</span></div>
+    <div className="detail-topline"><h2>{detail.is_prediction ? "Pair detail · Predicted" : "Pair detail"}</h2><span>{detail.site_kind === "residue" ? `Residue ${site}` : detail.site_kind} · {String(properties.before_reference ?? "reference")} → {String(properties.after_reference ?? "pair")}</span></div>
     <div className="detail-content">
-      <article className="detail-card scaffold-card"><h3>Scaffold</h3><p>{cyclicBackbone ? "Head-to-tail ring · residue numbers follow the canonical sequence" : "Parent/reference molecular structure"}</p><div className="scaffold-sequence"><span>Parent sequence</span>{links.length ? <CyclicSequence sequence={String(detail.parent_sequence ?? "")} links={links} origin={displayOrigin} residueCount={before.length} highlightPosition={site} /> : <HighlightedSequence sequence={String(detail.parent_sequence ?? "")} start={Number(detail.parent_sequence_highlight_start)} end={Number(detail.parent_sequence_highlight_end)} />}</div>{cyclicBackbone && <label className="origin-control">Display origin <select aria-label="Display origin residue" value={Math.min(displayOrigin, before.length)} onChange={(event) => setDisplayOrigin(Number(event.target.value))}>{before.map((_, index) => <option value={index + 1} key={index + 1}>Residue {index + 1}</option>)}</select></label>}{links.length > 0 && <div className="link-legend">{links.map((link, index) => <span className={`link-legend-item link-${link.kind}`} key={index}>{index + 1}: {link.kind === "olefin_metathesis" ? "Ring C=C (route unproven)" : link.kind.replaceAll("_", " ")} ({link.first.kind === "residue" ? link.first.position : link.first.kind}–{link.second.kind === "residue" ? link.second.position : link.second.kind})</span>)}</div>}<div className="detail-svg" dangerouslySetInnerHTML={{ __html: detail.scaffold_svg }} /></article>
-      <BuildingBlockCard title="Original BB" value={detail.before} residue={beforeSite} siteKind={detail.site_kind} />
-      <BuildingBlockCard title="Convert BB" value={detail.after} residue={afterSite} siteKind={detail.site_kind} />
+      <article className="detail-card scaffold-card"><h3>Scaffold</h3><p>{cyclicBackbone ? "Head-to-tail ring · residue numbers follow the canonical sequence" : detail.is_prediction ? "Predicted molecular structure" : "Parent/reference molecular structure"}</p><div className="scaffold-sequence"><span>{detail.is_prediction ? "New sequence" : "Parent sequence"}</span>{detail.is_prediction ? <CyclicSequence sequence={String(detail.parent_sequence ?? "")} links={links} origin={displayOrigin} residueCount={after.length} highlightPositions={detail.changed_positions} /> : links.length ? <CyclicSequence sequence={String(detail.parent_sequence ?? "")} links={links} origin={displayOrigin} residueCount={before.length} highlightPosition={site} /> : <HighlightedSequence sequence={String(detail.parent_sequence ?? "")} start={Number(detail.parent_sequence_highlight_start)} end={Number(detail.parent_sequence_highlight_end)} />}</div>{cyclicBackbone && <label className="origin-control">Display origin <select aria-label="Display origin residue" value={Math.min(displayOrigin, before.length)} onChange={(event) => setDisplayOrigin(Number(event.target.value))}>{before.map((_, index) => <option value={index + 1} key={index + 1}>Residue {index + 1}</option>)}</select></label>}{links.length > 0 && <div className="link-legend">{links.map((link, index) => <span className={`link-legend-item link-${link.kind}`} key={index}>{index + 1}: {link.kind === "olefin_metathesis" ? "Ring C=C (route unproven)" : link.kind.replaceAll("_", " ")} ({link.first.kind === "residue" ? link.first.position : link.first.kind}–{link.second.kind === "residue" ? link.second.position : link.second.kind})</span>)}</div>}<div className="detail-svg" dangerouslySetInnerHTML={{ __html: detail.scaffold_svg }} /></article>
+      {detail.is_prediction ? <><article className="detail-card bb-card"><h3>Original BB</h3>{detail.blocks.map((block: any) => <div key={block.position}><p>Residue {block.position}</p><div className="detail-svg" dangerouslySetInnerHTML={{ __html: block.before.bb_svg }} /></div>)}</article><article className="detail-card bb-card"><h3>Convert BB</h3>{detail.blocks.map((block: any) => <div key={block.position}><p>Residue {block.position}</p><div className="detail-svg" dangerouslySetInnerHTML={{ __html: block.after.bb_svg }} /></div>)}</article></> : <><BuildingBlockCard title="Original BB" value={detail.before} residue={beforeSite} siteKind={detail.site_kind} /><BuildingBlockCard title="Convert BB" value={detail.after} residue={afterSite} siteKind={detail.site_kind} /></>}
       <article className="detail-card property-card"><h3>Pair difference &amp; properties</h3><dl>
         <div><dt>ChEMBL Value (pChEMBL)</dt><dd>{formatProperty(properties.before_chembl_value)} → {formatProperty(properties.after_chembl_value)}</dd></div>
-        <div className="property-emphasis"><dt>ΔChEMBL Value</dt><dd>{formatProperty(properties.delta_chembl_value)}</dd></div>
+        <div className="property-emphasis"><dt>{detail.is_prediction ? "Predicted ΔChEMBL Value" : "ΔChEMBL Value"}</dt><dd>{detail.is_prediction && properties.delta_chembl_value == null ? "Prediction unavailable" : formatProperty(properties.delta_chembl_value)}</dd></div>
         <div><dt>MW</dt><dd>{formatProperty(properties.before_mw)} → {formatProperty(properties.after_mw)}</dd></div>
         <div><dt>ΔMW</dt><dd>{formatProperty(properties.delta_mw)}</dd></div>
         <div><dt>Assay / endpoint</dt><dd>{String(properties.assay_id ?? "—")} / {String(properties.endpoint ?? "—")}</dd></div>
+        {detail.is_prediction && <><div><dt>LogP / TPSA</dt><dd>{formatProperty(properties.logp)} / {formatProperty(properties.tpsa)}</dd></div><div><dt>HBD / HBA</dt><dd>{String(properties.hbd)} / {String(properties.hba)}</dd></div><div><dt>Prediction</dt><dd>{detail.prediction_reason ?? "Additive MMP estimate; substitution interactions are not validated."}</dd></div><div><dt>Evidence</dt><dd>{detail.evidence.map((item: any) => `Residue ${item.position}: ${item.pair_keys.join(', ')}`).join('; ') || "—"}</dd></div></>}
         {detail.site_kind === "residue" && <div><dt>R1 / R2 / R3</dt><dd>{["r1", "r2", "r3"].map((field) => `${String(beforeSite?.[field] ?? "—")} → ${String(afterSite?.[field] ?? "—")}`).join(" · ")}</dd></div>}
       </dl></article>
     </div>

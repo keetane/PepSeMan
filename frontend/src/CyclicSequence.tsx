@@ -12,11 +12,12 @@ const labels: Record<string, string> = {
   triazole: "triazole bridge (structure-inferred)",
 };
 
-export function CyclicSequence({ sequence, links, origin = 1, highlightPosition, residueCount }: {
+export function CyclicSequence({ sequence, links, origin = 1, highlightPosition, highlightPositions = [], residueCount }: {
   sequence: string;
   links: Link[];
   origin?: number;
   highlightPosition?: number;
+  highlightPositions?: number[];
   residueCount?: number;
 }) {
   const cyclic = links.some((link) => link.kind === "head_to_tail");
@@ -36,7 +37,7 @@ export function CyclicSequence({ sequence, links, origin = 1, highlightPosition,
           ? [{ link, linkIndex }] : [];
       });
       return <span className="sequence-residue" key={`${position}-${index}`}>
-        {highlightPosition === position ? <mark>{token}</mark> : token}
+        {highlightPosition === position || highlightPositions.includes(position) ? <mark>{token}</mark> : token}
         {markers.map(({ link, linkIndex }) => <sup key={linkIndex} className={`link-marker link-${link.kind}`} title={`${labels[link.kind] ?? link.kind} · bridge ${linkIndex + 1}`}>{linkIndex + 1}</sup>)}
       </span>;
     })}

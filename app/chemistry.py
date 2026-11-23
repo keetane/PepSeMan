@@ -829,6 +829,7 @@ def parent_scaffold_svg(
     changed_position: int | None = None,
     site_kind: str = "residue",
     cyclization_links: Sequence[dict] | None = None,
+    changed_positions: Sequence[int] = (),
 ) -> str:
     """Draw a peptide scaffold with the changed block in yellow."""
     if cyclization_links:
@@ -843,6 +844,9 @@ def parent_scaffold_svg(
             else set()
         )
         yellow = (1.0, 0.88, 0.2)
+        for position in changed_positions:
+            if 1 <= position <= len(residues):
+                highlighted.update(residues[position - 1].atom_indices)
         palette = {
             "head_to_tail": (0.27, 0.48, 0.83),
             "disulfide": (0.55, 0.36, 0.72),
@@ -879,6 +883,9 @@ def parent_scaffold_svg(
     molecule = _linear_scaffold_molecule(smiles, residues)
     conformer = molecule.GetConformer()
     highlighted: set[int] = set()
+    for position in changed_positions:
+        if 1 <= position <= len(residues):
+            highlighted.update(residues[position - 1].atom_indices)
     if site_kind == "residue" and changed_position is not None and 1 <= changed_position <= len(residues):
         highlighted.update(residues[changed_position - 1].atom_indices)
     elif site_kind in {"n_cap", "c_cap"}:

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import io
+
 from fastapi.testclient import TestClient
+from rdkit import Chem
 
 from app.config import Settings
 from app.chemistry import decompose_smiles
@@ -103,6 +106,81 @@ def test_api_project_import_pair_and_cross_project_validation(tmp_path, monkeypa
         assert selected_export.status_code == 200
         assert first_hash in selected_export.text and second_hash in selected_export.text
         assert "sequence" in selected_export.text.splitlines()[0]
+        prediction_url = f"/api/projects/{project['project_id']}/predict"
+        initial_prediction = client.post(prediction_url, json={"reference_hash": first_hash})
+        assert initial_prediction.status_code == 200
+        assert initial_prediction.json()['delta_activity'] == 0
+        assert client.post(prediction_url, json={"reference_hash": first_hash, "sequence": ""}).status_code == 422
+        partner_sequence = next(row['sequence'] for row in decompositions.json()['rows'] if row['structure_hash'] == second_hash)
+        predicted = client.post(prediction_url, json={"reference_hash": first_hash, "sequence": partner_sequence})
+        assert predicted.status_code == 200, predicted.text
+        assert predicted.json()['evidence'][0]['pair_keys'] == [pair_key]
+        assert '<svg' in predicted.json()['scaffold_svg']
+        prediction_request = {"reference_hash": first_hash, "sequence": partner_sequence}
+        prediction_csv = client.post(f"/api/projects/{project['project_id']}/export", json={
+            "mode": "selected_compounds", "structure_hashes": [first_hash], "predictions": [prediction_request]})
+        import csv
+        exported_rows = list(csv.DictReader(io.StringIO(prediction_csv.text)))
+        assert prediction_csv.status_code == 200
+        predicted_rows = [row for row in exported_rows if row['status'] == 'predicted']
+        assert len(predicted_rows) == 1 and predicted_rows[0]['sequence'] == partner_sequence
+        assert float(predicted_rows[0]['predicted_value']) == predicted.json()['predicted_value']
+        for format in ('smiles', 'sdf'):
+            exported = client.post(f"/api/projects/{project['project_id']}/export/structures", json={
+                "format": format, "structure_hashes": [first_hash], "predictions": [prediction_request]})
+            assert exported.status_code == 200, exported.text
+            if format == 'smiles':
+                lines = exported.text.splitlines()
+                assert len(lines) == 2
+                exported_mol = Chem.MolFromSmiles(lines[1].split('\t')[0])
+            else:
+                molecules = list(Chem.ForwardSDMolSupplier(io.BytesIO(exported.content)))
+                assert len(molecules) == 2
+                exported_mol = molecules[1]
+                assert exported_mol.GetProp('status') == 'predicted'
+                assert float(exported_mol.GetProp('predicted_value')) == predicted.json()['predicted_value']
+            assert exported_mol is not None
+            assert Chem.MolToSmiles(exported_mol) == predicted.json()['smiles']
+        prediction_only = client.post(f"/api/projects/{project['project_id']}/export/structures", json={
+            "format": "sdf", "structure_hashes": [], "predictions": [prediction_request, prediction_request]})
+        assert len(list(Chem.ForwardSDMolSupplier(io.BytesIO(prediction_only.content)))) == 1
+        unobserved_sequence = 'WWWWW'
+        generated = client.post(prediction_url, json={"reference_hash": first_hash, "sequence": unobserved_sequence})
+        assert generated.status_code == 200, generated.text
+        assert generated.json()['predicted_value'] is None
+        assert generated.json()['smiles'] and generated.json()['viewer']['scaffold_svg']
+        unobserved_request = {"reference_hash": first_hash, "sequence": unobserved_sequence}
+        for format in ('smiles', 'sdf'):
+            result = client.post(f"/api/projects/{project['project_id']}/export/structures", json={
+                "format": format, "structure_hashes": [], "predictions": [unobserved_request]})
+            assert result.status_code == 200, result.text
+            if format == 'sdf':
+                mol = list(Chem.ForwardSDMolSupplier(io.BytesIO(result.content)))[0]
+                assert mol.GetProp('prediction_method') == 'unavailable'
+                assert Chem.MolToSmiles(mol) == generated.json()['smiles']
+        result = client.post(f"/api/projects/{project['project_id']}/export", json={
+            "mode": "selected_compounds", "structure_hashes": [first_hash], "predictions": [unobserved_request]})
+        records = list(csv.DictReader(io.StringIO(result.text)))
+        assert [row['sequence'] for row in records if row['status'] == 'predicted'] == [unobserved_sequence]
+        assert client.post(f"/api/projects/{other['project_id']}/predict", json={"reference_hash": first_hash}).status_code == 404
+        structure_url = f"/api/projects/{project['project_id']}/export/structures"
+        smiles_export = client.post(structure_url, json={"format": "smiles", "structure_hashes": [second_hash, second_hash]})
+        assert smiles_export.status_code == 200
+        assert smiles_export.headers["content-disposition"].endswith('.smi"')
+        smiles_lines = smiles_export.text.splitlines()
+        assert len(smiles_lines) == 1
+        assert smiles_lines[0].endswith("\tD")
+        assert Chem.MolFromSmiles(smiles_lines[0].split("\t")[0]) is not None
+        sdf_export = client.post(structure_url, json={"format": "sdf", "structure_hashes": [second_hash]})
+        assert sdf_export.status_code == 200
+        assert sdf_export.headers["content-disposition"].endswith('.sdf"')
+        sdf_molecules = list(Chem.ForwardSDMolSupplier(io.BytesIO(sdf_export.content)))
+        assert len(sdf_molecules) == 1 and sdf_molecules[0] is not None
+        assert sdf_molecules[0].GetProp("structure_hash") == second_hash
+        assert sdf_molecules[0].GetProp("_Name") == "D"
+        assert client.post(structure_url, json={"format": "sdf", "structure_hashes": []}).status_code == 422
+        assert client.post(structure_url, json={"format": "bad", "structure_hashes": [second_hash]}).status_code == 422
+        assert client.post(f"/api/projects/{other['project_id']}/export/structures", json={"format": "smiles", "structure_hashes": [second_hash]}).status_code == 404
         assert client.post(
             f"/api/projects/{project['project_id']}/export",
             json={"mode": "selected_compounds", "structure_hashes": []},
