@@ -27,3 +27,12 @@ def test_demo_parent_neighborhoods():
             sequences.add(sequence)
         assert len(sequences) == 51
         assert positions == set(range(len(parent)))
+
+
+def test_selenocysteine_codes_take_precedence_over_old_aliases():
+    for center, code, alias in (("[C@@H]", "U", "Sec"), ("[C@H]", "u", "dSec")):
+        peptide = decompose_smiles(f"NCC(=O)NCC(=O)N{center}(C[SeH])C(=O)NCC(=O)NCC(=O)O")
+        aliases = {peptide.residues[2].variant_hash: alias}
+        assert sequence_from_decomposition(peptide, aliases) == f"GG{code}GG"
+    unspecified = decompose_smiles("NCC(=O)NCC(=O)NC(C[SeH])C(=O)NCC(=O)NCC(=O)O")
+    assert sequence_from_decomposition(unspecified).startswith("GG[")

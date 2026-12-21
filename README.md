@@ -18,7 +18,7 @@ This is research software, not a validated prediction or clinical decision tool.
 
 The repository includes [PepSeMan.sdf](examples/PepSeMan.sdf), an **artificial demo dataset** of 902 unique peptides. The two series start from `HAPPYMERRYCHRISTMAS` and `PEPTIDESEQUENCEMAN` (451 compounds each). They include D residues, nonstandard building blocks and 80 N-terminal stearoyl modifications in total.
 
-Each series includes the exact parent and 50 distinct single-residue substitutions spanning every position. Search **R Decomposition** for either parent sequence. Both have **nPairs = 50**. L-selenocysteine is shown as `U` in the sequence.
+Each series includes the exact parent and 50 distinct single-residue substitutions spanning every position. Search **R Decomposition** for either parent sequence. Both have **nPairs = 50**. Selenocysteine uses the fixed one-letter codes `U` (L) and `u` (D), without brackets. The original SDF metadata preserves earlier abbreviations such as `[Sec]` and `[dSec]`.
 
 | Parent | Parent ID | Single-substitution IDs |
 | --- | --- | --- |
