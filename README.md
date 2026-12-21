@@ -12,40 +12,22 @@ This is research software, not a validated prediction or clinical decision tool.
 - Displays natural L residues as uppercase letters, natural D residues as lowercase letters, acetyl caps as `[Ac]`, and other building blocks as editable bracketed abbreviations. The shared dictionary includes representative residue structure drawings.
 - Lets you search QC records by ID, filter R decomposition by sequence and cyclization type, inspect matched pairs and activity/weight differences, and export the parent plus selected molecules as CSV with normalized sequence and bridge information.
 
-## Requirements and quick start
+## Install and try the demo
 
-- Python **3.12** and Node.js **22+** with npm.
-- An RDKit-compatible platform. The prototype has been tested on macOS Apple Silicon; other platforms are not yet verified.
+[Install from a clean Mac](install.md) · [Download the demo SDF](https://raw.githubusercontent.com/keetane/PepSeMan/main/examples/PepSeMan.sdf) · [Data notice](DATA_LICENSE.md)
 
-Run these commands from the repository root:
+The repository includes [PepSeMan.sdf](examples/PepSeMan.sdf), an **artificial demo dataset** of 800 unique peptides. The two series start from `HAPPYMERRYCHRISTMAS` and `PEPTIDESEQUENCEMAN` (400 compounds each). They include D residues, nonstandard building blocks and 80 N-terminal stearoyl modifications in total.
 
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cd frontend
-npm ci
-npm run build
-cd ..
-```
+**The targets and assays are fictional. IC50 and pChEMBL values are simulated.** Use them to explore the interface and test the pipeline. They provide no experimental evidence of biological activity. The SDF follows ChEMBL-style field names and contains no ChEMBL assay export.
 
-If the private test files are present locally, run `python -m scripts.seed_prototype` to load `data/source/20261030_MDM2.csv` and `data/source/20261030_GLP-1.csv` into separate projects. These files are **not included in a fresh Git checkout**; pass your own permitted CSVs with `--file`. The seed skips an identical completed import on subsequent runs. Start the API and persistent job worker in **separate terminals**, with the virtual environment activated in each:
+1. Follow [install.md](install.md) to install Python 3.12, Node.js 22 and dependencies, build the UI and start both the server and worker.
+2. In **Project**, enter `PepSeMan.sdf` and click **Create project**. Under **Source file**, choose `examples/PepSeMan.sdf` from your checkout and click **Queue import** once.
+3. Wait for **Job History** to show `complete`. Refresh if necessary. The reference import produced 800 molecules and 2,728 matched pairs.
+4. Open **Analysis** and choose a row in **R Decomposition**. Select a partner in the MMP table to inspect the highlighted substitution and simulated activity difference.
 
-To create the combined cyclic test project from the local literature CSVs in `data/source/`, run `python -m scripts.seed_ring_peptide`. It stages one `ring-Peptide` snapshot and preserves the originating filename in each row's `Source File` field; the worker processes the queued job. The optional local `RAP1.csv` adds triazole examples when present.
+The app starts with an empty database. The demo is optional and requires no ChEMBL download, private dictionary or API key.
 
-```bash
-python -m app
-```
-
-```bash
-python -m app.worker
-```
-
-Then open <http://127.0.0.1:8000>. The built frontend is served by the API. The worker is needed for new imports and background analysis; closing the browser does not stop queued jobs.
-
-On macOS, after setting up the environment and building the frontend, double-click `Launch PepSeMan.command` in the repository root. It runs the API and worker on `127.0.0.1:48001`, writes logs and PID files under `data/`, and opens the browser. The launcher uses the included `PepSeMan.icns` for its Finder icon (applied on first launch when Swift is available). It checks the repository's `.venv` first. If the port is already used by a server pointing at another data directory, it stops with a warning instead of showing the wrong project data.
-
-For frontend development, run `cd frontend && npm run dev` separately; Vite serves <http://127.0.0.1:5173> and proxies `/api` to the API on port 8000.
+For frontend development, run `cd frontend && npm run dev` separately. Vite serves <http://127.0.0.1:5173> and proxies `/api` to the API on port 8000.
 
 ## Interface
 
@@ -57,9 +39,9 @@ For frontend development, run `cd frontend && npm run dev` separately; Vite serv
 
 Project names normally follow `yyyymmdd_filename`; the combined cyclic test project is named `ring-Peptide`. In the MMP table, the changed building block is highlighted in yellow within the original parent sequence; the Original and Convert columns show the corresponding abbreviations. Linear scaffolds run N→C; head-to-tail structures are drawn as rings. Bridge bonds are color-coded and the changed residue remains yellow. Changing the head-to-tail display origin only rotates the visible sequence; it does not change stored identity or MMP results. The checkbox in the table header selects all pairs for the current parent, including pairs on other pages. CSV export includes the sequences, cyclization links, and active measurement data for the parent and checked partners. The adjacent SMILES and SDF buttons export only the checked partner structures, once per unique structure.
 
-## Prototype data and local storage
+## Local storage and optional private projects
 
-Source CSVs and the derived sequence-dictionary snapshot are local-only and Git-ignored. They are ChEMBL-derived data under separate [data terms](DATA_LICENSE.md), not the software's MIT license. `data/source/RAP1.csv` is an optional 25-row local triazole test file. Structure drawings are regenerated from the source molecules. GLP-1 has structures but no assay/pChEMBL columns, so activity values and activity deltas are unavailable for that project.
+The only bundled demo file is `examples/PepSeMan.sdf`. Source CSVs and the derived sequence-dictionary snapshot are local-only and Git-ignored. They are ChEMBL-derived data under separate [data terms](DATA_LICENSE.md), not the software's MIT license. `data/source/RAP1.csv` is an optional 25-row local triazole test file. Structure drawings are regenerated from the source molecules. GLP-1 has structures but no assay/pChEMBL columns, so activity values and activity deltas are unavailable for that project.
 
 Runtime SQLite data, all source CSVs, uploads, generated assets, logs, and build/test artifacts are excluded by [`.gitignore`](.gitignore). The `ring-Peptide` project combines the local cyclic source files in one import snapshot; `oxitosin_SS` is byte-identical to `Oxytocin_S` and is not double-counted. Each combined row retains its original filename in `Source File`. Set `PMMP_DATA_DIR` or `PMMP_DB` to relocate runtime storage. After intentionally editing dictionary aliases, run `python -m scripts.dictionary_template` to refresh the local snapshot; use `python -m scripts.dictionary_template --check` to compare it with the current local database.
 
@@ -84,7 +66,7 @@ The API is intended for **loopback-only** use and does not implement authenticat
 
 ## License and data attribution
 
-PepSeMan source code, accompanying documentation, and project-created icons and favicon are licensed under the [MIT License](LICENSE), with copyright attributed to keetane. This includes the visual assets in `assets/`, `frontend/public/`, and `PepSeMan.icns`. Local ChEMBL-derived CSVs and the derived sequence-dictionary snapshot are **not MIT-licensed** and are not tracked in this source-only release; their provenance and attribution limitations are documented in [DATA_LICENSE.md](DATA_LICENSE.md). Third-party software remains under its respective licenses; see the [publication license review](docs/PUBLICATION_LICENSE_REVIEW.md), [dependency credits](docs/DEPENDENCIES.md), and the in-app **Licenses** tab. The Licenses tab links to the ChEMBL records behind the local test datasets without bundling their CSV rows.
+PepSeMan source code, accompanying documentation, and project-created icons and favicon are licensed under the [MIT License](LICENSE), with copyright attributed to keetane. This includes the visual assets in `assets/`, `frontend/public/`, and `PepSeMan.icns`. Local ChEMBL-derived CSVs and the derived sequence-dictionary snapshot are **not MIT-licensed** and are excluded from this repository; their provenance and attribution limitations are documented in [DATA_LICENSE.md](DATA_LICENSE.md). Third-party software remains under its respective licenses; see the [publication license review](docs/PUBLICATION_LICENSE_REVIEW.md), [dependency credits](docs/DEPENDENCIES.md), and the in-app **Licenses** tab. The Licenses tab links to the ChEMBL records behind the local test datasets without bundling their CSV rows.
 
-The original ChEMBL release and download details for the local CSVs were not recorded. ChEMBL also cautions that some calculated-property columns derive from commercial software. Review [the data notice](DATA_LICENSE.md) before republishing or reusing those fields. This public repository starts from a source-only snapshot; the prior repository was moved to a private archive. Copies held in forks, clones, or caches outside this repository may still remain. These setup instructions do not perform a GitHub push or release.
+The original ChEMBL release and download details for the local CSVs were not recorded. ChEMBL also cautions that some calculated-property columns derive from commercial software. Review [the data notice](DATA_LICENSE.md) before republishing or reusing those fields. The public history began with a source-only snapshot; the prior repository was moved to a private archive. Copies held in forks, clones, or caches outside this repository may still remain. These setup instructions do not perform a GitHub push or release.
 

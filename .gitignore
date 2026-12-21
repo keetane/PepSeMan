@@ -10,6 +10,7 @@ data/
 templates/sequence_dictionary.json
 *.smi
 *.sdf
+!/examples/PepSeMan.sdf
 *.tsv
 *.log
 *.pid

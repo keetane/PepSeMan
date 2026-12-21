@@ -1,6 +1,16 @@
-# Local test data: provenance and publication status
+# Data provenance and publication status
 
-The source CSVs below are local test inputs expected under `data/source/`; they and the derived `templates/sequence_dictionary.json` are **not tracked in this source-only release**. They contain or are derived from ChEMBL database exports and are **not** covered by PepSeMan's MIT software license. This public repository was initialized from a source-only snapshot, without the earlier dataset commits. The prior repository was retained as a private archive; forks, clones, or cached views of earlier revisions may still exist elsewhere. GitHub Pages publication has been canceled.
+## Bundled synthetic demo
+
+[examples/PepSeMan.sdf](examples/PepSeMan.sdf) is a generated software test fixture. The 800 records carry `Synthetic Data = true` and generator seed 20261124. Their assay values come from an artificial additive model with noise. The ChEMBL-style headings are for import compatibility. The IDs, targets and measurements are fictitious. Do not cite these measurements as experimental results or use them to validate biological predictions.
+
+The `Nonstandard Sources` field links to PubChem compound records for reference. Linked resources retain their own terms. See [NCBI policies](https://www.ncbi.nlm.nih.gov/home/about/policies/). The original generator is not included. No separate open-data license is granted here for third-party materials.
+
+SHA-256 of the distributed SDF (LF line endings): `5dde7c07e16c1ac810703b51b71b199f11dfbc6a55ddc77fe24b6778f2a41f74`.
+
+## Excluded local ChEMBL data
+
+The source CSVs below are local test inputs expected under `data/source/`; they and the derived `templates/sequence_dictionary.json` are **not tracked in this repository**. They contain or are derived from ChEMBL database exports and are **not** covered by PepSeMan's MIT software license. This public repository was initialized from a source-only snapshot, without the earlier dataset commits. The prior repository was retained as a private archive; forks, clones, or cached views of earlier revisions may still exist elsewhere. GitHub Pages publication has been canceled.
 
 | File | Provenance recorded in this repository | Data terms |
 | --- | --- | --- |
@@ -25,4 +35,4 @@ The linked target and document pages identify source records, but do not reconst
 
 ChEMBL also [warns](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/general-questions#can-you-provide-more-details-on-licensing) that some compound-property calculations are derived from commercial software and may have additional conditions. The CSVs include calculated-property columns. This notice does not grant rights beyond those held by ChEMBL or other upstream parties; review those conditions before extracting such columns for separate uses, especially model training.
 
-This GitHub release is source-code-only: it includes attribution links but no source CSVs, previews, or local dictionary. **This is an attribution notice, not a legal clearance of every upstream field.** Confirm the intended reuse of any data before separately publishing it. Old commit IDs, forks, clones, and caches outside this new repository may still expose earlier copies; contact their owners or GitHub as appropriate if further removal is required.
+For the ChEMBL projects the repository includes attribution links but no source CSVs, previews, or local dictionary. **This is an attribution notice, not a legal clearance of every upstream field.** Confirm the intended reuse of any data before separately publishing it. Old commit IDs, forks, clones, and caches outside this new repository may still expose earlier copies; contact their owners or GitHub as appropriate if further removal is required.
