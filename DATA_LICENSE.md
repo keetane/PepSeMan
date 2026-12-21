@@ -2,11 +2,11 @@
 
 ## Bundled synthetic demo
 
-[examples/PepSeMan.sdf](examples/PepSeMan.sdf) is a generated software test fixture. The 800 records carry `Synthetic Data = true` and generator seed 20261124. Their assay values come from an artificial additive model with noise. The ChEMBL-style headings are for import compatibility. The IDs, targets and measurements are fictitious. Do not cite these measurements as experimental results or use them to validate biological predictions.
+[examples/PepSeMan.sdf](examples/PepSeMan.sdf) is a generated software test fixture. All 902 records carry `Synthetic Data = true`. The original 800 records (seed 20261124) use an artificial additive model with noise. The 102 additional records (seed 20261125) are two parents and their single-residue substitutions. Their simulated pChEMBL values use a series baseline with Gaussian noise and have no measured basis. The ChEMBL-style headings are for import compatibility. The IDs, targets and measurements are fictitious. Do not cite these measurements as experimental results or use them to validate biological predictions.
 
 The `Nonstandard Sources` field links to PubChem compound records for reference. Linked resources retain their own terms. See [NCBI policies](https://www.ncbi.nlm.nih.gov/home/about/policies/). The original generator is not included. No separate open-data license is granted here for third-party materials.
 
-SHA-256 of the distributed SDF (LF line endings): `5dde7c07e16c1ac810703b51b71b199f11dfbc6a55ddc77fe24b6778f2a41f74`.
+SHA-256 of the distributed SDF (LF line endings): `f86c559f704160119a20382ad57bdd3340c2cb701c22d9940369e136b2746589`.
 
 ## Excluded local ChEMBL data
 

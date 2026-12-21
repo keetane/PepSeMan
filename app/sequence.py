@@ -33,6 +33,9 @@ def _natural_variants() -> dict[str, str]:
                 atom.InvertChirality()
         mirrored = decompose_smiles(Chem.MolToSmiles(mirror))
         variants[mirrored.residues[residue.position - 1].variant_hash] = letter.lower()
+    # RDKit FASTA does not accept U. Match L-selenocysteine by structure.
+    sec = decompose_smiles("NCC(=O)NCC(=O)N[C@@H](C[SeH])C(=O)NCC(=O)NCC(=O)O")
+    variants[sec.residues[2].variant_hash] = "U"
     return variants
 
 

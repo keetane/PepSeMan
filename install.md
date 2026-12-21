@@ -56,7 +56,7 @@ cd "$HOME/PepSeMan"
 .venv/bin/python -m app.worker
 ```
 
-Open <http://127.0.0.1:8000> and follow the [demo walkthrough](README.md#install-and-try-the-demo). The demo is inside the cloned folder. Expect 800 molecules and 2,728 pairs after processing. To stop, let the import complete and press Control-C in both windows. Closing the browser alone leaves the processes running.
+Open <http://127.0.0.1:8000> and follow the [demo walkthrough](README.md#install-and-try-the-demo). The demo is inside the cloned folder. Expect 902 molecules and 2,917 pairs after processing. To stop, let the import complete and press Control-C in both windows. Closing the browser alone leaves the processes running.
 
 Alternatively, after building, double-click **Launch PepSeMan.command** in Finder to start both processes at <http://127.0.0.1:48001>. Use one startup method at a time. The launcher stores logs and process IDs under `data/`.
 

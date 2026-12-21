@@ -16,13 +16,22 @@ This is research software, not a validated prediction or clinical decision tool.
 
 [Install from a clean Mac](install.md) · [Download the demo SDF](https://raw.githubusercontent.com/keetane/PepSeMan/main/examples/PepSeMan.sdf) · [Data notice](DATA_LICENSE.md)
 
-The repository includes [PepSeMan.sdf](examples/PepSeMan.sdf), an **artificial demo dataset** of 800 unique peptides. The two series start from `HAPPYMERRYCHRISTMAS` and `PEPTIDESEQUENCEMAN` (400 compounds each). They include D residues, nonstandard building blocks and 80 N-terminal stearoyl modifications in total.
+The repository includes [PepSeMan.sdf](examples/PepSeMan.sdf), an **artificial demo dataset** of 902 unique peptides. The two series start from `HAPPYMERRYCHRISTMAS` and `PEPTIDESEQUENCEMAN` (451 compounds each). They include D residues, nonstandard building blocks and 80 N-terminal stearoyl modifications in total.
+
+Each series includes the exact parent and 50 distinct single-residue substitutions spanning every position. Search **R Decomposition** for either parent sequence. Both have **nPairs = 50**. L-selenocysteine is shown as `U` in the sequence.
+
+| Parent | Parent ID | Single-substitution IDs |
+| --- | --- | --- |
+| `HAPPYMERRYCHRISTMAS` | `PepSeMan-1-0401` | `PepSeMan-1-0402` through `PepSeMan-1-0451` |
+| `PEPTIDESEQUENCEMAN` | `PepSeMan-2-0401` | `PepSeMan-2-0402` through `PepSeMan-2-0451` |
+
+If you previously imported the 800-record demo, restart the updated server and worker and import the full replacement SDF into a new project. Existing projects keep their original snapshots.
 
 **The targets and assays are fictional. IC50 and pChEMBL values are simulated.** Use them to explore the interface and test the pipeline. They provide no experimental evidence of biological activity. The SDF follows ChEMBL-style field names and contains no ChEMBL assay export.
 
 1. Follow [install.md](install.md) to install Python 3.12, Node.js 22 and dependencies, build the UI and start both the server and worker.
 2. In **Project**, enter `PepSeMan.sdf` and click **Create project**. Under **Source file**, choose `examples/PepSeMan.sdf` from your checkout and click **Queue import** once.
-3. Wait for **Job History** to show `complete`. Refresh if necessary. The reference import produced 800 molecules and 2,728 matched pairs.
+3. Wait for **Job History** to show `complete`. Refresh if necessary. The reference import produced 902 molecules and 2,917 matched pairs.
 4. Open **Analysis** and choose a row in **R Decomposition**. Select a partner in the MMP table to inspect the highlighted substitution and simulated activity difference.
 
 The app starts with an empty database. The demo is optional and requires no ChEMBL download, private dictionary or API key.
