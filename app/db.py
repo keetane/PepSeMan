@@ -160,6 +160,18 @@ def initialize(path: Path | None = None) -> None:
                 );
                 CREATE INDEX IF NOT EXISTS idx_residue_variant ON residues(variant_hash, parser_version);
 
+                CREATE TABLE IF NOT EXISTS residue_catalog (
+                    variant_hash TEXT PRIMARY KEY,
+                    abbreviation TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    name TEXT NOT NULL,
+                    free_smiles TEXT NOT NULL,
+                    donor_smiles TEXT NOT NULL,
+                    residue_json TEXT NOT NULL,
+                    references_json TEXT NOT NULL,
+                    reported_abbreviation TEXT NOT NULL,
+                    stereo_label TEXT NOT NULL
+                );
+
                 CREATE TABLE IF NOT EXISTS contexts (
                     project_id INTEGER NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
                     structure_hash TEXT NOT NULL,

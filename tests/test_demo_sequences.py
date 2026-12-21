@@ -16,7 +16,7 @@ def test_demo_parent_neighborhoods():
         positions = set()
         for offset in range(51):
             molecule = records[800 + (group - 1) * 51 + offset]
-            assert molecule.GetProp("Molecule ChEMBL ID") == f"PepSeMan-{group}-{401 + offset:04d}"
+            assert molecule.GetProp("Molecule ChEMBL ID") == f"PSM-{group}-{401 + offset:04d}"
             assert molecule.GetProp("Synthetic Data") == "true"
             assert molecule.GetProp("Parent Sequence") == parent
             sequence = sequence_from_decomposition(decompose_smiles(Chem.MolToSmiles(molecule)))

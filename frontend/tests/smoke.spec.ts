@@ -16,12 +16,12 @@ test("creates a project and groups the workspace tabs", async ({ page }) => {
   const projectSelect = await page.getByLabel("Active project").boundingBox();
   expect(tabBar && projectSelect).toBeTruthy();
   expect(tabBar!.x + tabBar!.width - projectSelect!.x - projectSelect!.width).toBeLessThan(45);
-  for (const tab of ["Project", "Analysis", "Licenses"]) {
+  for (const tab of ["Project", "Peptides", "Pair analysis", "MMP rank", "Dictionary", "Licenses"]) {
     await expect(page.getByRole("button", { name: tab, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("button", { name: "Export", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Sequence dictionary" })).toBeVisible();
-  await page.getByRole("button", { name: "Analysis" }).click();
+  await expect(page.getByRole("heading", { name: "Sequence dictionary" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Pair analysis" }).click();
   await expect(page.getByRole("heading", { name: "R Decomposition" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "MMP Table" })).toBeVisible();
   await expect(page.locator(".analysis-upper .panel-heading")).toHaveCount(0);
@@ -87,21 +87,6 @@ test("selected sequence filters table and scatter, then opens its pair detail", 
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     apiRequests.push(`${url.pathname}${url.search}`);
-    if (url.pathname.endsWith('/predict')) {
-      const payload = route.request().postDataJSON();
-      if (payload.sequence === '[Ac]AA[UNKNOWN]AA') {
-        await route.fulfill({ status: 422, json: { detail: 'Unknown residue [UNKNOWN] at position 3' } });
-        return;
-      }
-      const sequence = payload.sequence || '[Ac]AAPAA';
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="20"/></svg>';
-      await route.fulfill({ json: { sequence, parent_sequence: '[Ac]AAPAA', smiles: 'CC', scaffold_svg: svg, delta_activity: payload.sequence ? 0.5 : 0, predicted_value: 7.5, molecular_weight: 500, delta_mw: 0, logp: 1, tpsa: 100, hbd: 5, hba: 6, evidence: [], warning: 'Additive estimate', assay_id: 'assay', endpoint: 'IC50', viewer: {
-        is_prediction: true, before: original, after: converted, parent_sequence: sequence, changed_positions: [3],
-        site_kind: 'residue', site_position: 3, partner_site_position: 3, blocks: [], scaffold_svg: svg,
-        evidence: [], properties: { after_chembl_value: 7.5, delta_chembl_value: .5, after_mw: 500 },
-      } } });
-      return;
-    }
     if (url.pathname.endsWith("/export/structures")) {
       structureExports.push(route.request().postDataJSON());
       await route.fulfill({ status: 200, contentType: "text/plain", body: "exported structure" });
@@ -119,7 +104,7 @@ test("selected sequence filters table and scatter, then opens its pair detail", 
     const body = url.pathname === "/api/projects" ? [{ project_id: 1, name: "Fixture", created_at: "2026-01-01", updated_at: "2026-01-01" }] :
       url.pathname.endsWith("/decompositions") ? { rows: [{ source_molecule_id: "ref", n_pairs: 1, value: 7.2, sequence: "[Ac]AAPAA", structure_hash: reference, status: "accepted" }], total: 1, page: 1, page_size: 1 } :
       /\/pairs\/pair-[12]$/.test(url.pathname) ? { pair_key: url.pathname.split("/").pop(), site_kind: "residue", site_position: 1, before: original, after: converted, scaffold_svg: "<svg xmlns='http://www.w3.org/2000/svg'></svg>", parent_sequence: "[Ac]AAPAA", parent_sequence_highlight_start: 4, parent_sequence_highlight_end: 5, properties: { before_reference: "ref", after_reference: "pair", before_chembl_value: 7.2, after_chembl_value: 7.8, delta_chembl_value: 0.6, before_mw: 500, after_mw: 514, delta_mw: 14, assay_id: "assay", endpoint: "IC50" }, alignment_warning: null } :
-      url.pathname.endsWith("/pairs") ? { rows: [1, 2].map((number) => ({ pair_key: `pair-${number}`, first_structure_hash: reference, second_structure_hash: "paired-hash", parent_sequence: "[Ac]AAPAA", parent_sequence_highlight_start: 4, parent_sequence_highlight_end: 5, original: "A", convert: "[4FP1234]", site_kind: "residue", site_position: 1, delta_activity: 0.6, delta_mw: 14, before_mw: 500, after_mw: 514 })), total: 2, page: 1, page_size: 50 } :
+      url.pathname.endsWith("/pairs") ? { rows: [1, 2].map((number) => ({ pair_key: `pair-${number}`, first_structure_hash: reference, second_structure_hash: "paired-hash", partner_sequence: "[Ac][4FP1234]APAA", partner_start: 4, partner_end: 13, after_value: 10, delta_value: -10, after_activity: 7.8, parent_sequence: "[Ac]AAPAA", parent_sequence_highlight_start: 4, parent_sequence_highlight_end: 5, original: "A", convert: "[4FP1234]", site_kind: "residue", site_position: 1, delta_activity: 0.6, delta_mw: 14, before_mw: 500, after_mw: 514 })), total: 2, page: 1, page_size: 50 } :
       { rows: [], total: 0, page: 1, page_size: 50 };
     await route.fulfill({ json: body });
   });
@@ -132,15 +117,15 @@ test("selected sequence filters table and scatter, then opens its pair detail", 
   await expect(page.locator(".analysis-left .pagination").getByRole("button", { name: "Previous", exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Value metric")).toHaveValue("pchembl");
   const mmpHeaders = await page.locator(".analysis-upper thead th").allTextContents();
-  expect(mmpHeaders.slice(1, 7).map((item) => item.trim())).toEqual(["Parent sequence", "Original", "Convert", "Site position", "ΔValue", "ΔMW"]);
-  await page.locator(".analysis-upper .sort-button").getByText("Convert", { exact: true }).click();
-  await expect.poll(() => apiRequests.some((request) => new URL(`http://localhost${request}`).searchParams.get("sort") === "convert:asc")).toBeTruthy();
+  expect(mmpHeaders.slice(1, 9).map((item) => item.trim())).toEqual(["Sequence", "Site position", "ChEMBL Value", "ΔChEMBL Value", "pChEMBL Value", "ΔpChEMBL Value", "MW", "ΔMW"]);
+  await page.locator(".analysis-upper .sort-button").getByText("Sequence", { exact: true }).click();
+  await expect.poll(() => apiRequests.some((request) => new URL(`http://localhost${request}`).searchParams.get("sort") === "partner_sequence:asc")).toBeTruthy();
   await expect(page.locator(".analysis-upper tbody tr").first()).not.toContainText("-X-");
-  await expect(page.locator(".analysis-upper tbody tr").first().locator("td").nth(1)).toContainText("[Ac]AAPAA");
-  await expect(page.locator(".analysis-upper tbody tr").first().locator("td").nth(1).locator("mark")).toHaveText("A");
+  await expect(page.locator(".analysis-upper tbody tr").first().locator("td").nth(1)).toContainText("[Ac][4FP1234]APAA");
+  await expect(page.locator(".analysis-upper tbody tr").first().locator("td").nth(1).locator("mark")).toHaveText("[4FP1234]");
   const parentWidth = await page.locator(".analysis-upper thead th").nth(1).boundingBox();
   expect(parentWidth!.width).toBeGreaterThanOrEqual(299);
-  const resize = await page.getByRole("separator", { name: "Resize parent_sequence column" }).boundingBox();
+  const resize = await page.getByRole("separator", { name: "Resize partner_sequence column" }).boundingBox();
   await page.mouse.move(resize!.x + resize!.width / 2, resize!.y + resize!.height / 2);
   await page.mouse.down();
   await page.mouse.move(resize!.x + resize!.width / 2 + 80, resize!.y + resize!.height / 2);
@@ -181,77 +166,16 @@ test("selected sequence filters table and scatter, then opens its pair detail", 
     { structure_hashes: ["paired-hash"], format: "smiles" },
     { structure_hashes: ["paired-hash"], format: "sdf" },
   ]);
-  await page.getByRole('button', { name: 'New sequence', exact: true }).click();
-  const draft = page.locator('.prediction-row');
-  await expect(draft).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.analysis-lower')).toContainText('[Ac]AAPAA');
-  await page.getByRole('row').filter({ hasText: 'pair-1' }).click();
-  await expect(draft).toHaveAttribute('aria-selected', 'false');
-  await draft.locator('td').nth(2).click();
-  await expect(draft).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('heading', { name: 'Pair detail · Predicted', exact: true })).toBeVisible();
-  await expect(draft).toContainText('predicted: 0');
-  await draft.getByRole('button', { name: '[Ac]AAPAA', exact: true }).dblclick();
-  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).fill('[Ac]AAVAA');
-  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).press('Enter');
-  await expect(draft).toContainText('[Ac]AAVAA');
-  await expect(draft).toContainText('predicted: 0.5');
-  await expect(draft.getByRole('img', { name: 'Predicted scaffold preview' })).toBeAttached();
-  await draft.getByRole('checkbox').check();
-  for (const name of ['Export parent + selected molecules', 'Export SMILES', 'Export SDF']) {
-    const exported = page.waitForEvent('download');
-    await page.getByRole('button', { name, exact: true }).click();
-    await exported;
-  }
-  expect(exportPayload).toMatchObject({ predictions: [{ reference_hash: reference, sequence: '[Ac]AAVAA' }] });
-  expect(structureExports.slice(-2)).toEqual([
-    { structure_hashes: ['paired-hash'], format: 'smiles', predictions: [{ reference_hash: reference, sequence: '[Ac]AAVAA' }] },
-    { structure_hashes: ['paired-hash'], format: 'sdf', predictions: [{ reference_hash: reference, sequence: '[Ac]AAVAA' }] },
-  ]);
-  const predictedColumn = (name: string) => page.locator('.analysis-upper thead th').allTextContents().then((names) => names.findIndex((value) => value.trim() === name));
-  await expect(draft.locator('td').nth(await predictedColumn('molecular weight'))).toHaveText('500');
-  await expect(draft.locator('td').nth(await predictedColumn('logp'))).toHaveText('1');
-  await draft.getByRole('button', { name: '[Ac]AAVAA', exact: true }).dblclick();
-  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).fill('[Ac]AA[UNKNOWN]AA');
-  await draft.getByRole('textbox', { name: 'Edit predicted sequence', exact: true }).press('Enter');
-  await expect(draft).toContainText('[Ac]AA[UNKNOWN]AA');
-  await expect(draft).toContainText('Structure unavailable: Unknown residue');
-  await expect(draft.locator('td').nth(await predictedColumn('molecular weight'))).toHaveText('—');
-  await expect(draft.getByRole('checkbox')).toBeDisabled();
-  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: 'New sequence', exact: true }).click();
-  const predictions = page.locator('.prediction-row');
-  await expect(predictions).toHaveCount(13);
-  for (const i of [0, 12, 5, 1, 11]) {
-    await predictions.nth(i).locator('td').nth(2).click();
-    await expect(predictions.nth(i)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.prediction-row.selected-row')).toHaveCount(1);
-  }
-  const last = predictions.nth(12);
-  await last.getByRole('button', { name: '[Ac]AAPAA', exact: true }).dblclick();
-  const inline = last.getByRole('textbox', { name: 'Edit predicted sequence' });
-  await inline.fill('[Ac]AAVAA');
-  await page.locator('.detail-topline').first().click();
-  await expect(inline).toHaveValue('[Ac]AAVAA');
-  await inline.press('Escape');
-  await expect(last).toContainText('[Ac]AAPAA');
-  await last.getByRole('checkbox').check();
-  await last.getByRole('button', { name: 'Delete predicted sequence' }).click();
-  await expect(predictions).toHaveCount(12);
-  await predictions.nth(4).locator('td').nth(2).click();
-  await expect(predictions.nth(4)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.prediction-editor')).toHaveCount(0);
-  const addBox = await page.getByRole('button', { name: 'New sequence', exact: true }).boundingBox();
-  const exportBox = await page.getByRole('button', { name: 'Export SMILES', exact: true }).boundingBox();
-  expect(addBox!.x).toBeLessThan(exportBox!.x);
+  await expect(page.getByRole("button", { name: "New sequence" })).toHaveCount(0);
   await page.getByRole("row").filter({ hasText: "pair-1" }).click();
-  await expect(page.getByRole("heading", { name: "Original BB", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Original BB", exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Convert BB", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Scaffold", exact: true })).toBeVisible();
   await expect(page.locator(".scaffold-card .scaffold-sequence")).toContainText("[Ac]AAPAA");
   await expect(page.locator(".scaffold-card .scaffold-sequence mark")).toHaveText("A");
   await expect(page.locator(".scaffold-direction")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Pair difference/ })).toBeVisible();
-  await expect(page.locator(".analysis-lower svg")).toHaveCount(3);
+  await expect(page.locator(".analysis-lower svg")).toHaveCount(2);
   await expect(page.locator(".analysis-lower")).toContainText("ΔChEMBL Value");
   await page.getByRole("tab", { name: "Scatter Plot" }).click();
   await expect(page.getByText("2 pairs with numeric values for both axes.", { exact: false })).toBeVisible();
@@ -267,13 +191,17 @@ test("global sequence dictionary edits a shared abbreviation", async ({ page }) 
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith("/svg")) { await route.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'></svg>" }); return; }
-    const entry = { variant_hash: hash, abbreviation: saved ? `[${saved}]` : "[XAAAA]", default_abbreviation: "[XAAAA]", custom_abbreviation: saved ?? null, residue_type: "Pro-like bridge", stereo_status: "L", r1: null, r2: null, r3: null, bridge: "CCC", structure_url: `/api/sequence-dictionary/${hash}/svg` };
+    const entry = { variant_hash: hash, abbreviation: saved ? `[${saved}]` : "[XAAAA]", default_abbreviation: "[XAAAA]", custom_abbreviation: saved ?? null, residue_type: "Pro-like bridge", stereo_status: "L", r1: null, r2: null, r3: null, bridge: "CCC", structure_url: `/api/sequence-dictionary/${hash}/svg`, name: "Reviewed building block", references: [{ title: "Primary literature", url: "https://doi.org/10.1021/acschembio.0c00634", locator: "Figure 3" }] };
     if (route.request().method() === "PUT") { saved = route.request().postDataJSON().abbreviation; await route.fulfill({ json: { ...entry, abbreviation: `[${saved}]`, custom_abbreviation: saved } }); return; }
     await route.fulfill({ json: url.pathname === "/api/sequence-dictionary" ? [entry] : url.pathname === "/api/projects" ? [] : { rows: [], total: 0, page: 1, page_size: 50 } });
   });
-  await page.goto("/?tab=Project");
+  await page.goto("/?tab=Dictionary");
   await expect(page.locator(".dictionary-scroll tbody tr")).toHaveCount(1);
   await expect(page.locator(".dictionary-scroll img")).toBeVisible();
+  await page.getByLabel('Search dictionary').fill('Reviewed building block');
+  await expect(page.locator('.dictionary-scroll tbody tr')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Primary literature' })).toHaveAttribute('href', 'https://doi.org/10.1021/acschembio.0c00634');
+  await page.getByLabel('Search dictionary').fill('');
   await page.getByLabel(`Abbreviation for ${hash}`).fill("4FP");
   await page.locator(".dictionary-scroll").getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".dictionary-scroll tbody tr")).toContainText("[4FP]");
@@ -377,3 +305,29 @@ test("cyclic topology filter, link markers, and display origin stay in UI state"
   await expect(page.locator(".scaffold-card .link-legend-item")).toHaveCount(2);
 });
 
+
+test("rank selection changes the highlighted transformation", async ({page}) => {
+  await page.route("**/api/**", async route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/projects") {
+      await route.fulfill({json: [{project_id: 1, name: "Test"}]});
+      return;
+    }
+    if (url.pathname.endsWith("/mmp-rank")) expect(url.searchParams.get("all_rows")).toBe("true");
+    const pair = url.searchParams.get("transformation");
+    const rows = pair ? [{ parent_sequence: "A[X]AA", parent_sequence_highlight_start: 1,
+      parent_sequence_highlight_end: 4, position: 2, origin: pair[0], convert: pair.at(-1), delta: 1.257 }]
+      : ["I : V", "A : F"].map(pair => ({pair, frequency: 1, delta_max: 1, delta_min: 1, avg: 1}));
+    await route.fulfill({json: {rows, total: rows.length, page: 1, page_size: 50}});
+  });
+  await page.goto("/?project=1&tab=MMP+rank");
+  const details = page.getByRole("region", {name:"Matching transformations"});
+  await expect(details.locator("mark")).toHaveText("[X]");
+  await expect(page.locator(".rank-layout .page-jump")).toHaveCount(0);
+  await expect(page.locator(".rank-layout").getByRole("button", {name: "Next", exact: true})).toHaveCount(0);
+  await expect(details.locator("td").nth(1)).toHaveText("2");
+  await expect(details.locator("td").nth(2)).toHaveText("I");
+  await expect(details.locator("td").nth(4)).toHaveText("1.3");
+  await page.getByText("A : F", {exact:true}).click();
+  await expect(details.locator("td").nth(3)).toHaveText("F");
+});

@@ -21,7 +21,7 @@ export function CyclicSequence({ sequence, links, origin = 1, highlightPosition,
   residueCount?: number;
 }) {
   const cyclic = links.some((link) => link.kind === "head_to_tail");
-  const tokens = sequence.match(/\[[^\]]+\]|./g) ?? [];
+  const tokens = sequence.match(/\[[^\]]+\]|[A-Za-z]\([A-Za-z0-9_,\-]+\)|./g) ?? [];
   const start = cyclic && tokens.length ? Math.max(0, Math.min(tokens.length - 1, origin - 1)) : 0;
   const rotated = tokens.slice(start).concat(tokens.slice(0, start));
   const capOffset = cyclic ? 0 : /^\[(?:Ac|H|N[A-F0-9]+)\]/.test(sequence) ? 1 : 0;

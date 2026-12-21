@@ -43,6 +43,12 @@ def test_api_project_import_pair_and_cross_project_validation(tmp_path, monkeypa
         import_id = response.json()["import_id"]
         with db_module.connect() as db:
             service_module.process_import(db, import_id)
+        peptides = client.get(f"/api/projects/{project['project_id']}/decompositions",
+                              params={"include_measurements": True, "all_rows": True}).json()["rows"]
+        assert {r["source_molecule_id"]: r["standard_value"] for r in peptides} == {"L": 100, "D": 50}
+        assert all(r["fields"]["Standard Units"] == "nM" and r["n_pairs"] == 1 for r in peptides)
+        assert client.get(f"/api/projects/{other['project_id']}/decompositions",
+                          params={"include_measurements": True}).json()["rows"] == []
         filtered_qc = client.get(f"/api/projects/{project['project_id']}/qc", params={"id_filter": "l", "page_size": 5})
         assert filtered_qc.status_code == 200
         assert filtered_qc.json()["total"] == 1
@@ -92,11 +98,24 @@ def test_api_project_import_pair_and_cross_project_validation(tmp_path, monkeypa
         assert "<svg" in detail.json()["before"]["bb_svg"]
         assert "<svg" in detail.json()["after"]["bb_svg"]
         assert detail.json()["properties"]["delta_mw"] == pairs.json()["rows"][0]["delta_mw"]
+        reversed_pair_row = reversed_pairs.json()["rows"][0]
+        assert pair_row["partner_sequence"] == reversed_pair_row["parent_sequence"]
+        assert pair_row["partner_sequence"][pair_row["partner_start"]:pair_row["partner_end"]] == pair_row["convert"]
+        assert abs(pair_row["delta_value"]) == 50
+        assert reversed_pair_row["delta_value"] == -pair_row["delta_value"]
+        rank = client.get(f"/api/projects/{project['project_id']}/mmp-rank").json()
+        assert rank["rows"] == [{"pair": "A : a", "frequency": 1, "delta_max": 0, "delta_min": 0, "avg": 0}]
+        changes = client.get(f"/api/projects/{project['project_id']}/mmp-rank",
+                             params={"transformation": "A : a"}).json()
+        assert changes["total"] == 1
+        change = changes["rows"][0]
+        assert change["position"] == 3
+        assert change["parent_sequence"] == "AA[X]AA"
+        assert (change["origin"], change["convert"], change["delta"]) == ("A", "a", 0)
         reversed_detail = client.get(f"/api/projects/{project['project_id']}/pairs/{pair_key}", params={"reference_hash": second_hash})
         assert reversed_detail.json()["before"]["structure_hash"] == second_hash
         assert reversed_detail.json()["after"]["structure_hash"] == first_hash
         assert reversed_detail.json()["properties"]["delta_mw"] == -detail.json()["properties"]["delta_mw"]
-        reversed_pair_row = reversed_pairs.json()["rows"][0]
         assert reversed_detail.json()["parent_sequence"] == reversed_pair_row["parent_sequence"]
         assert reversed_pair_row["parent_sequence"][reversed_pair_row["parent_sequence_highlight_start"]:reversed_pair_row["parent_sequence_highlight_end"]] == reversed_pair_row["original"]
         selected_export = client.post(
@@ -107,62 +126,7 @@ def test_api_project_import_pair_and_cross_project_validation(tmp_path, monkeypa
         assert first_hash in selected_export.text and second_hash in selected_export.text
         assert "sequence" in selected_export.text.splitlines()[0]
         prediction_url = f"/api/projects/{project['project_id']}/predict"
-        initial_prediction = client.post(prediction_url, json={"reference_hash": first_hash})
-        assert initial_prediction.status_code == 200
-        assert initial_prediction.json()['delta_activity'] == 0
-        assert client.post(prediction_url, json={"reference_hash": first_hash, "sequence": ""}).status_code == 422
-        partner_sequence = next(row['sequence'] for row in decompositions.json()['rows'] if row['structure_hash'] == second_hash)
-        predicted = client.post(prediction_url, json={"reference_hash": first_hash, "sequence": partner_sequence})
-        assert predicted.status_code == 200, predicted.text
-        assert predicted.json()['evidence'][0]['pair_keys'] == [pair_key]
-        assert '<svg' in predicted.json()['scaffold_svg']
-        prediction_request = {"reference_hash": first_hash, "sequence": partner_sequence}
-        prediction_csv = client.post(f"/api/projects/{project['project_id']}/export", json={
-            "mode": "selected_compounds", "structure_hashes": [first_hash], "predictions": [prediction_request]})
-        import csv
-        exported_rows = list(csv.DictReader(io.StringIO(prediction_csv.text)))
-        assert prediction_csv.status_code == 200
-        predicted_rows = [row for row in exported_rows if row['status'] == 'predicted']
-        assert len(predicted_rows) == 1 and predicted_rows[0]['sequence'] == partner_sequence
-        assert float(predicted_rows[0]['predicted_value']) == predicted.json()['predicted_value']
-        for format in ('smiles', 'sdf'):
-            exported = client.post(f"/api/projects/{project['project_id']}/export/structures", json={
-                "format": format, "structure_hashes": [first_hash], "predictions": [prediction_request]})
-            assert exported.status_code == 200, exported.text
-            if format == 'smiles':
-                lines = exported.text.splitlines()
-                assert len(lines) == 2
-                exported_mol = Chem.MolFromSmiles(lines[1].split('\t')[0])
-            else:
-                molecules = list(Chem.ForwardSDMolSupplier(io.BytesIO(exported.content)))
-                assert len(molecules) == 2
-                exported_mol = molecules[1]
-                assert exported_mol.GetProp('status') == 'predicted'
-                assert float(exported_mol.GetProp('predicted_value')) == predicted.json()['predicted_value']
-            assert exported_mol is not None
-            assert Chem.MolToSmiles(exported_mol) == predicted.json()['smiles']
-        prediction_only = client.post(f"/api/projects/{project['project_id']}/export/structures", json={
-            "format": "sdf", "structure_hashes": [], "predictions": [prediction_request, prediction_request]})
-        assert len(list(Chem.ForwardSDMolSupplier(io.BytesIO(prediction_only.content)))) == 1
-        unobserved_sequence = 'WWWWW'
-        generated = client.post(prediction_url, json={"reference_hash": first_hash, "sequence": unobserved_sequence})
-        assert generated.status_code == 200, generated.text
-        assert generated.json()['predicted_value'] is None
-        assert generated.json()['smiles'] and generated.json()['viewer']['scaffold_svg']
-        unobserved_request = {"reference_hash": first_hash, "sequence": unobserved_sequence}
-        for format in ('smiles', 'sdf'):
-            result = client.post(f"/api/projects/{project['project_id']}/export/structures", json={
-                "format": format, "structure_hashes": [], "predictions": [unobserved_request]})
-            assert result.status_code == 200, result.text
-            if format == 'sdf':
-                mol = list(Chem.ForwardSDMolSupplier(io.BytesIO(result.content)))[0]
-                assert mol.GetProp('prediction_method') == 'unavailable'
-                assert Chem.MolToSmiles(mol) == generated.json()['smiles']
-        result = client.post(f"/api/projects/{project['project_id']}/export", json={
-            "mode": "selected_compounds", "structure_hashes": [first_hash], "predictions": [unobserved_request]})
-        records = list(csv.DictReader(io.StringIO(result.text)))
-        assert [row['sequence'] for row in records if row['status'] == 'predicted'] == [unobserved_sequence]
-        assert client.post(f"/api/projects/{other['project_id']}/predict", json={"reference_hash": first_hash}).status_code == 404
+        assert client.post(prediction_url, json={"reference_hash": first_hash}).status_code in (404, 405)
         structure_url = f"/api/projects/{project['project_id']}/export/structures"
         smiles_export = client.post(structure_url, json={"format": "smiles", "structure_hashes": [second_hash, second_hash]})
         assert smiles_export.status_code == 200
@@ -221,6 +185,14 @@ def test_sequence_dictionary_is_shared_and_editable_across_projects(tmp_path, mo
         assert any(row["sequence"] == "AAAAA" for row in client.get(f"/api/projects/{project_ids[0]}/decompositions").json()["rows"])
         nonnatural = next(item for item in entries if item["variant_hash"] == decompose_smiles(n_methyl_alanine).residues[2].variant_hash)
         variant_hash = nonnatural["variant_hash"]
+        rank_url = f"/api/projects/{project_ids[0]}/mmp-rank"
+        rank = client.get(rank_url, params={"nonstandard_only": True}).json()
+        assert rank["total"] == 1
+        assert rank["rows"][0]["pair"] == "A : " + nonnatural["abbreviation"]
+        details = client.get(rank_url, params={"transformation": rank["rows"][0]["pair"],
+                             "sort": "position:asc", "nonstandard_only": True}).json()
+        assert details["rows"][0]["position"] == 3
+        assert details["rows"][0]["parent_sequence"] == "AA[X]AA"
         svg = client.get(nonnatural["structure_url"])
         assert svg.status_code == 200 and "<svg" in svg.text
         assert client.put(f"/api/sequence-dictionary/{variant_hash}", json={"abbreviation": "NMeA"}).status_code == 200

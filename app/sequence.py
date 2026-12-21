@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from typing import Mapping
 
@@ -49,6 +50,20 @@ def _is_four_fluoroproline(residue: Residue) -> bool:
     return sorted(atom.GetAtomicNum() for atom in bridge.GetAtoms()) == [6, 6, 6, 9]
 
 
+def valid_alias(alias: str) -> bool:
+    return bool(len(alias) <= 16 and re.fullmatch(
+        r"[A-Za-z0-9](?:[A-Za-z0-9_,\-]|\([A-Za-z0-9_,\-]+\))*", alias
+    ))
+
+
+def alias_token(alias: str) -> str:
+    if alias == "O":  # Pyrrolysine, reserved single-letter catalog code
+        return alias
+    if re.fullmatch(r"[A-Za-z]\([A-Za-z0-9_,\-]+\)", alias):
+        return alias
+    return f"[{alias}]"
+
+
 def residue_token(value: Residue | dict, aliases: Mapping[str, str] | None = None) -> str:
     residue = Residue(**value) if isinstance(value, dict) else value
     letter = _natural_variants().get(residue.variant_hash)
@@ -56,11 +71,18 @@ def residue_token(value: Residue | dict, aliases: Mapping[str, str] | None = Non
         return letter
     alias = aliases.get(residue.variant_hash) if aliases else None
     if alias:
-        return f"[{alias}]"
+        return alias_token(alias)
     if _is_four_fluoroproline(residue):
         # The suffix distinguishes cis/trans and any other distinct variant.
         return f"[4FP{residue.variant_hash[:8].upper()}]"
     return f"[X{residue.variant_hash[:10].upper()}]"
+
+
+def n_cap_token(cap: str, aliases: Mapping[str, str] | None = None) -> str:
+    if cap in {"CC=O", "H"}:
+        return "[Ac]" if cap == "CC=O" else "[H]"
+    key = sha256_text(cap)
+    return "[" + ((aliases or {}).get(key) or "N" + key[:10].upper()) + "]"
 
 
 def building_block_token(value: Decomposition | dict, site_kind: str, position: int, aliases: Mapping[str, str] | None = None) -> str:
@@ -72,7 +94,7 @@ def building_block_token(value: Decomposition | dict, site_kind: str, position: 
     if site_kind == "residue":
         return residue_token(residues[position - 1], aliases) if 0 < position <= len(residues) else ""
     if site_kind == "n_cap":
-        return "[Ac]" if n_cap == "CC=O" else "[H]" if n_cap == "H" else f"[N{sha256_text(str(n_cap))[:10].upper()}]"
+        return n_cap_token(str(n_cap), aliases)
     if site_kind == "c_cap":
         return "[OH]" if c_cap == "O" else "[NH2]" if c_cap == "N" else f"[C{sha256_text(str(c_cap))[:10].upper()}]"
     return ""
@@ -91,10 +113,8 @@ def sequence_from_decomposition(value: Decomposition | dict, aliases: Mapping[st
         residues = value.residues
 
     parts: list[str] = []
-    if n_cap == "CC=O":
-        parts.append("[Ac]")
-    elif n_cap not in {None, "H"}:
-        parts.append(f"[N{sha256_text(n_cap)[:10].upper()}]")
+    if n_cap not in {None, "H"}:
+        parts.append(n_cap_token(n_cap, aliases))
 
     for position, raw in enumerate(residues, start=1):
         parts.append("-X-" if position == mask_position else residue_token(raw, aliases))

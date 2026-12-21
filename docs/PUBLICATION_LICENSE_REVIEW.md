@@ -1,6 +1,6 @@
 # Publication license review
 
-Reviewed 2026-10-30 for a **source-code-only GitHub repository**. GitHub Pages publication was canceled. This is an engineering inventory, not a legal opinion or a guarantee about material outside the reviewed tree. ChEMBL-derived source data and its history are handled separately in [DATA_LICENSE.md](../DATA_LICENSE.md).
+Reviewed 2026-10-30 for a **source-code-only GitHub repository**. The later GitHub Pages demo serves first-party HTML, CSS, JavaScript and icon assets plus synthetic data and computed RDKit structure drawings. No Python runtime, npm bundles, local dictionaries or ChEMBL exports are deployed. This is an engineering inventory, not a legal opinion or a guarantee about material outside the reviewed tree. ChEMBL-derived source data and its history are handled separately in [DATA_LICENSE.md](../DATA_LICENSE.md).
 
 ## What is actually published in this scope
 

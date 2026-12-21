@@ -22,7 +22,7 @@ from app.config import MMP_ENGINE_VERSION, PARSER_VERSION, STANDARDIZATION_VERSI
 from app.db import connect, initialize, row_dict, transaction, utcnow
 from app.project_names import unique_project_name
 from app.schemas import ImportResponse, ProjectCreate, ProjectUpdate
-from app.sequence import building_block_token, residue_token, sequence_from_decomposition, sequence_with_site
+from app.sequence import alias_token, valid_alias, n_cap_token, building_block_token, residue_token, sequence_from_decomposition, sequence_with_site
 from app.service import stage_import
 
 
@@ -59,7 +59,26 @@ def analysis_versions(db: sqlite3.Connection, project_id: int) -> tuple[str, str
 
 
 def sequence_aliases(db: sqlite3.Connection) -> dict[str, str]:
-    return {row["variant_hash"]: row["abbreviation"] for row in db.execute("SELECT variant_hash, abbreviation FROM sequence_aliases")}
+    aliases = {row['variant_hash']: row['abbreviation'] for row in db.execute('SELECT variant_hash, abbreviation FROM residue_catalog')}
+    aliases.update({row["variant_hash"]: row["abbreviation"] for row in db.execute("SELECT variant_hash, abbreviation FROM sequence_aliases")})
+    return aliases
+
+
+def _n_caps(db: sqlite3.Connection) -> dict[str, str]:
+    rows = db.execute("""SELECT DISTINCT n_cap FROM decompositions
+                         WHERE parser_version IN (?, 'backbone-v1') AND status='accepted'
+                         AND n_cap NOT IN ('H', 'CC=O', '') ORDER BY n_cap""", (PARSER_VERSION,))
+    return {hashlib.sha256(row[0].encode()).hexdigest(): row[0] for row in rows}
+
+
+def _cap_drawing(cap: str) -> str:
+    # The cleaved acyl fragment has an implicit H where the backbone N was.
+    mol = Chem.RWMol(Chem.MolFromSmiles(cap))
+    matches = mol.GetSubstructMatches(Chem.MolFromSmarts("[CH1](=O)"))
+    if len(matches) == 1:
+        mol.AddBond(matches[0][0], mol.AddAtom(Chem.Atom(0)), Chem.BondType.SINGLE)
+        Chem.SanitizeMol(mol)
+    return structure_svg(Chem.MolToSmiles(mol), width=240, height=150)
 
 
 def _dictionary_rows(db: sqlite3.Connection) -> list[dict[str, Any]]:
@@ -77,6 +96,16 @@ def _dictionary_rows(db: sqlite3.Connection) -> list[dict[str, Any]]:
            WHERE r.representative_rank=1 ORDER BY r.variant_hash""",
         (PARSER_VERSION,),
     ).fetchall()
+    rows = [dict(row) for row in rows]
+    catalog = {row['variant_hash']: dict(row) for row in db.execute('SELECT * FROM residue_catalog')}
+    present = {row['variant_hash'] for row in rows}
+    custom = {row['variant_hash']: row['abbreviation'] for row in db.execute('SELECT * FROM sequence_aliases')}
+    for variant, entry in catalog.items():
+        if variant in present:
+            continue
+        residue = json.loads(entry['residue_json'])
+        rows.append({key: residue[key] for key in ('variant_hash', 'residue_type', 'r1', 'r2', 'r3', 'bridge', 'stereo_status')}
+                    | {'custom_abbreviation': custom.get(variant)})
     result = []
     for row in rows:
         item = dict(row)
@@ -84,9 +113,23 @@ def _dictionary_rows(db: sqlite3.Connection) -> list[dict[str, Any]]:
         item["default_abbreviation"] = residue_token(residue)
         if not (item["default_abbreviation"].startswith("[") and item["default_abbreviation"].endswith("]")):
             continue
+        entry = catalog.get(item['variant_hash'])
+        if entry:
+            item['default_abbreviation'] = alias_token(entry['abbreviation'])
+            item.update({'name': entry['name'], 'free_smiles': entry['free_smiles'], 'references': json.loads(entry['references_json']),
+                         'reported_abbreviation': entry['reported_abbreviation'], 'stereo_label': entry['stereo_label'], 'catalog': True})
         item["abbreviation"] = residue_token(residue, {item["variant_hash"]: item["custom_abbreviation"]}) if item["custom_abbreviation"] else item["default_abbreviation"]
         item["structure_url"] = f"/api/sequence-dictionary/{item['variant_hash']}/svg"
         result.append(item)
+    for key, cap in _n_caps(db).items():
+        result.append({
+            "variant_hash": key, "residue_type": "N-terminal cap",
+            "name": "Stearoyl (C18:0)" if cap == "C" * 18 + "=O" else "N-terminal cap",
+            "abbreviation": n_cap_token(cap, custom), "default_abbreviation": n_cap_token(cap),
+            "custom_abbreviation": custom.get(key), "stereo_status": "—",
+            "r1": cap, "r2": None, "r3": None, "bridge": None,
+            "structure_url": f"/api/sequence-dictionary/{key}/svg",
+        })
     return result
 
 
@@ -107,8 +150,8 @@ def update_sequence_alias(variant_hash: str, payload: SequenceAliasUpdate) -> di
     alias = (payload.abbreviation or "").strip()
     if alias.startswith("[") and alias.endswith("]"):
         alias = alias[1:-1]
-    if alias and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,15}", alias):
-        raise HTTPException(422, "Use 1–16 ASCII letters, digits, _ or -; no spaces")
+    if alias and not valid_alias(alias):
+        raise HTTPException(422, "Use 1–16 ASCII letters, digits, _, -, commas or paired parentheses")
     with connect() as db:
         entries = _dictionary_rows(db)
         current = next((item for item in entries if item["variant_hash"] == variant_hash), None)
@@ -153,7 +196,15 @@ def sequence_dictionary_svg(variant_hash: str) -> Response:
             (STANDARDIZATION_VERSION, variant_hash, PARSER_VERSION),
         ).fetchone()
         if row is None:
-            raise HTTPException(404, "Residue building block not found")
+            cap = _n_caps(db).get(variant_hash)
+            if cap is not None:
+                return Response(_cap_drawing(cap), media_type="image/svg+xml",
+                                headers={"Cache-Control": "private, max-age=3600"})
+            catalog = db.execute('SELECT donor_smiles, residue_json FROM residue_catalog WHERE variant_hash=?', (variant_hash,)).fetchone()
+            if catalog is None:
+                raise HTTPException(404, "Residue building block not found")
+            svg = residue_building_block_svg(catalog['donor_smiles'], Residue(**json.loads(catalog['residue_json'])), width=240, height=150)
+            return Response(svg, media_type='image/svg+xml', headers={'Cache-Control': 'private, max-age=3600'})
         decomposition = json.loads(row["decomposition_json"])
         residue = Residue(**decomposition["residues"][row["position"] - 1])
         attachments = bridge_attachment_atoms(decomposition, row["position"])
@@ -360,6 +411,7 @@ def decompositions(
     page_size: int = Query(50, ge=1, le=500),
     sort: str | None = None,
     all_rows: bool = False,
+    include_measurements: bool = False,
     value_metric: str = Query("pchembl", pattern="^(pchembl|molecular_weight|length)$"),
     sequence_filter: str = Query("", max_length=200),
     cyclization_type: str = Query("all", pattern="^(all|linear|head_to_tail|thioether|disulfide|olefin_metathesis|triazole)$"),
@@ -440,6 +492,25 @@ def decompositions(
                             any(link["kind"] == cyclization_type for link in item["cyclization_links"]))]
         if any(name in computed_columns for name, _ in sort_terms):
             result_rows = sort_display_rows(result_rows, sort_terms, "structure_hash")
+        if include_measurements:
+            measurements = {}
+            for record in db.execute("""
+                SELECT sr.structure_hash, sr.source_molecule_id, sr.original_row_data,
+                       a.endpoint, a.relation, a.value, a.unit, a.pchembl
+                FROM activities a JOIN source_records sr ON sr.record_id=a.source_record_id
+                WHERE a.project_id=? AND sr.project_id=? AND a.active=1 ORDER BY sr.record_id
+            """, (project_id, project_id)):
+                key = (record["structure_hash"], record["source_molecule_id"] or "")
+                measurements.setdefault(key, []).append({
+                    "pchembl": record["pchembl"], "endpoint": record["endpoint"],
+                    "relation": record["relation"], "standard_value": record["value"],
+                    "unit": record["unit"], "fields": json.loads(record["original_row_data"]),
+                })
+            result_rows = [
+                {**item, **measurement}
+                for item in result_rows
+                for measurement in measurements.get((item["structure_hash"], item["source_molecule_id"]), [{}])
+            ]
         total = len(result_rows)
         if not all_rows:
             result_rows = result_rows[(page - 1) * page_size:page * page_size]
@@ -462,12 +533,21 @@ PAIR_SELECT = """
            fr.bridge AS before_bridge, sr.bridge AS after_bridge,
            fm.molecular_weight AS before_mw, sm.molecular_weight AS after_mw,
            sm.molecular_weight - fm.molecular_weight AS delta_mw,
+           fa.value AS before_value, sa.value AS after_value,
+           fa.unit AS before_unit, sa.unit AS after_unit,
+           fa.relation AS before_relation, sa.relation AS after_relation,
+           CASE WHEN fa.relation='=' AND sa.relation='=' AND fa.assay_id=sa.assay_id
+                AND fa.assay_id!='' AND fa.endpoint=sa.endpoint AND fa.endpoint!='' AND fa.unit=sa.unit AND fa.unit!=''
+                THEN sa.value-fa.value END AS delta_value,
            fa.assay_id, fa.endpoint, fa.pchembl AS before_activity,
            sa.pchembl AS after_activity,
            CASE WHEN fa.relation='=' AND sa.relation='=' AND fa.assay_id=sa.assay_id
+                AND fa.assay_id!='' AND fa.endpoint=sa.endpoint AND fa.endpoint!=''
                 THEN sa.pchembl-fa.pchembl ELSE NULL END AS delta_activity,
            fa.provenance AS source,
            '/api/projects/' || p.project_id || '/pairs/' || p.pair_key || '/preview' AS scaffold_preview
+"""
+PAIR_FROM = """
     FROM pairs p
     JOIN molecules fm ON fm.structure_hash=p.first_structure_hash
     JOIN molecules sm ON sm.structure_hash=p.second_structure_hash
@@ -495,6 +575,76 @@ PAIR_SELECT = """
     )
     WHERE p.project_id=? AND p.engine_version=?
 """
+
+
+PAIR_SELECT += PAIR_FROM
+
+
+@app.get("/api/projects/{project_id}/mmp-rank")
+def mmp_rank(project_id: int, page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=500),
+             sort: str | None = None, transformation: str | None = Query(None, max_length=100),
+             nonstandard_only: bool = False, all_rows: bool = False):
+    detail = transformation is not None
+    fields = {"parent_sequence", "position", "origin", "convert", "delta"} if detail else {"pair", "frequency", "delta_max", "delta_min", "avg"}
+    default_sort = "delta:desc" if detail else "frequency:desc"
+    details = []
+    parents = {}
+    terms = []
+    for term in (sort or default_sort).split(","):
+        field, _, direction = term.partition(":")
+        if field not in fields or direction not in {"asc", "desc"}:
+            raise HTTPException(422, "Invalid rank sort")
+        terms.append((field, direction == "desc"))
+    groups = {}
+    with connect() as db:
+        require_project(db, project_id)
+        parser, engine = analysis_versions(db, project_id)
+        aliases = sequence_aliases(db)
+        tokens = {}
+        for record in db.execute("""
+            SELECT DISTINCT m.structure_hash, d.decomposition_json FROM project_molecules pm
+            JOIN molecules m ON m.molecule_id=pm.molecule_id
+            JOIN decompositions d ON d.structure_hash=m.structure_hash
+            WHERE pm.project_id=? AND pm.active=1 AND d.parser_version=? AND d.status='accepted'
+        """, (project_id, parser)):
+            decomposition = json.loads(record[1])
+            tokens[record[0]] = [residue_token(r, aliases) for r in decomposition["residues"]]
+            if detail:
+                parents[record[0]] = decomposition
+        query = """SELECT p.first_structure_hash, p.second_structure_hash, p.site_position,
+                   COALESCE(p.second_site_position,p.site_position),
+                   CASE WHEN fa.relation='=' AND sa.relation='=' AND fa.assay_id=sa.assay_id
+                   AND fa.assay_id!='' AND fa.endpoint=sa.endpoint AND fa.endpoint!=''
+                   THEN sa.pchembl-fa.pchembl END """ + PAIR_FROM + " AND p.site_kind='residue'"
+        for first, second, i, j, delta in db.execute(query, (project_id, engine)):
+            left, right = tokens[first][i-1], tokens[second][j-1]
+            if nonstandard_only and len(left) == len(right) == 1:
+                continue
+            if right < left:
+                first, i = second, j
+                left, right = right, left
+                delta = -delta if delta is not None else None
+            pair = f"{left} : {right}"
+            if detail:
+                if pair == transformation:
+                    sequence, start, end = sequence_with_site(parents[first], "residue", i, aliases)
+                    details.append({"parent_sequence": sequence[:start] + "[X]" + sequence[end:],
+                                    "parent_sequence_highlight_start": start, "parent_sequence_highlight_end": start + 3,
+                                    "position": i, "origin": left, "convert": right, "delta": delta})
+                continue
+            group = groups.setdefault(pair, [0, []])
+            group[0] += 1
+            if delta is not None:
+                group[1].append(delta)
+    rows = [{"pair": pair, "frequency": count, "delta_max": max(values, default=None),
+             "delta_min": min(values, default=None), "avg": sum(values)/len(values) if values else None}
+            for pair, (count, values) in groups.items()]
+    if detail:
+        rows = details
+    ordered = sort_display_rows(rows, terms, "parent_sequence" if detail else "pair")
+    if all_rows:
+        return {"rows": ordered, "total": len(ordered), "page": 1, "page_size": max(1, len(ordered))}
+    return {"rows": ordered[(page-1)*page_size:page*page_size], "total": len(rows), "page": page, "page_size": page_size}
 
 
 @app.get("/api/projects/{project_id}/pairs")
@@ -541,7 +691,7 @@ def pairs(
             "scaffold_preview",
         )
     }
-    computed_columns = {"parent_sequence", "original", "convert", "reference_structure_hash", "backbone_kind", "topology_signature", "cyclization_links", "cyclization_types", "residue_count", "partner_site_position"}
+    computed_columns = {"partner_sequence", "after_value", "after_unit", "after_relation", "delta_value", "parent_sequence", "original", "convert", "reference_structure_hash", "backbone_kind", "topology_signature", "cyclization_links", "cyclization_types", "residue_count", "partner_site_position"}
     sort_terms: list[tuple[str, bool]] = []
     for term in sort.split(",") if sort else []:
         name, separator, direction = term.partition(":")
@@ -598,9 +748,9 @@ def pairs(
             first_position = row["site_position"]
             second_position = row["second_site_position"] or first_position
             if reference_hash and row["second_structure_hash"] == reference_hash:
-                for field in ("reference", "smiles", "residue_type", "r1", "r2", "r3", "bridge", "mw", "activity"):
+                for field in ("value", "unit", "relation", "reference", "smiles", "residue_type", "r1", "r2", "r3", "bridge", "mw", "activity"):
                     row[f"before_{field}"], row[f"after_{field}"] = row[f"after_{field}"], row[f"before_{field}"]
-                for field in ("delta_mw", "delta_activity"):
+                for field in ("delta_value", "delta_mw", "delta_activity"):
                     if row[field] is not None:
                         row[field] = -row[field]
                 row["site_position"] = second_position
@@ -615,6 +765,10 @@ def pairs(
             row["parent_sequence"], row["parent_sequence_highlight_start"], row["parent_sequence_highlight_end"] = (
                 sequence_with_site(parent, row["site_kind"], row["site_position"], aliases) if parent else ("", 0, 0)
             )
+            row["partner_sequence"], row["partner_start"], row["partner_end"] = (
+                sequence_with_site(partner, row["site_kind"], row["partner_site_position"], aliases)
+                if partner else ("", 0, 0)
+            )
             row["original"] = building_block_token(parent, row["site_kind"], row["site_position"], aliases) if parent else ""
             row["convert"] = building_block_token(partner, row["site_kind"], row["partner_site_position"], aliases) if partner else ""
             row["backbone_kind"] = parent.get("backbone_kind", "linear") if parent else "linear"
@@ -623,6 +777,11 @@ def pairs(
             row["cyclization_links"] = parent.get("cyclization_links", []) if parent else []
             row["cyclization_types"] = ", ".join(sorted({link["kind"] for link in row["cyclization_links"]})) or "linear"
             row["topology_signature"] = parent.get("topology_signature", "") if parent else ""
+        if reference_hash and not result["rows"]:
+            record = db.execute("SELECT decomposition_json FROM decompositions WHERE structure_hash=? AND parser_version=?",
+                                (reference_hash, parser_version)).fetchone()
+            if record:
+                result["parent_sequence"] = sequence_from_decomposition(json.loads(record[0]), aliases)
         if sort_after_render:
             result["rows"] = sort_display_rows(result["rows"], sort_terms)[(page - 1) * page_size:page * page_size]
         return result
@@ -901,105 +1060,19 @@ def restore_revision(project_id: int, revision_id: int) -> dict[str, Any]:
         }
 
 
-class PredictionRequest(BaseModel):
-    reference_hash: str
-    sequence: str | None = None
-
-
-class ExportRequest(BaseModel):
+class ExportRequest(BaseModel, extra="forbid"):
     structure_hashes: list[str] = []
     mode: str = "measurement_rows"
-    predictions: list[PredictionRequest] = []
 
 
-@app.post("/api/projects/{project_id}/predict")
-def predict_sequence(project_id: int, payload: PredictionRequest) -> dict[str, Any]:
-    from app.prediction import predict
-    with connect() as db:
-        require_project(db, project_id)
-        parser, engine = analysis_versions(db, project_id)
-        parent = db.execute("""SELECT m.canonical_isomeric_smiles FROM molecules m
-            JOIN project_molecules pm ON pm.molecule_id=m.molecule_id
-            WHERE pm.project_id=? AND pm.active=1 AND m.structure_hash=?""",
-            (project_id, payload.reference_hash)).fetchone()
-        if parent is None:
-            raise HTTPException(404, "Parent is not in this project")
-        aliases = sequence_aliases(db)
-        candidates = []
-        library = []
-        for row in db.execute("""SELECT r.position, d.decomposition_json, m.canonical_isomeric_smiles
-            FROM residues r JOIN molecules m ON m.structure_hash=r.structure_hash
-            JOIN decompositions d ON d.structure_hash=r.structure_hash AND d.parser_version=r.parser_version
-            WHERE r.parser_version=? AND d.status='accepted' GROUP BY r.variant_hash""", (parser,)):
-            decomposition = json.loads(row['decomposition_json'])
-            position = row['position']
-            if any(end['kind'] == 'residue' and end['position'] == position
-                   for link in decomposition.get('cyclization_links', []) for end in (link['first'], link['second'])):
-                continue
-            residue = decomposition['residues'][position - 1]
-            library.append({'token': residue_token(residue, aliases), 'variant_hash': residue['variant_hash'],
-                            'smiles': row['canonical_isomeric_smiles'], 'partner_position': position})
-        for row in db.execute(PAIR_SELECT + " AND (p.first_structure_hash=? OR p.second_structure_hash=?)",
-                              (project_id, engine, payload.reference_hash, payload.reference_hash)):
-            if row['site_kind'] != 'residue' or row['delta_activity'] is None or not row['assay_id'] or not row['endpoint']:
-                continue
-            reverse = row['second_structure_hash'] == payload.reference_hash
-            partner_hash = row['first_structure_hash'] if reverse else row['second_structure_hash']
-            position = (row['second_site_position'] or row['site_position']) if reverse else row['site_position']
-            partner_position = row['site_position'] if reverse else (row['second_site_position'] or row['site_position'])
-            raw = db.execute("SELECT decomposition_json FROM decompositions WHERE structure_hash=? AND parser_version=?",
-                             (partner_hash, parser)).fetchone()
-            residue = json.loads(raw[0])['residues'][partner_position - 1]
-            candidates.append({'position': position, 'partner_position': partner_position,
-                'variant_hash': residue['variant_hash'], 'token': residue_token(residue, aliases),
-                'smiles': row['before_smiles'] if reverse else row['after_smiles'],
-                'delta': -row['delta_activity'] if reverse else row['delta_activity'],
-                'parent_activity': row['after_activity'] if reverse else row['before_activity'],
-                'assay_id': row['assay_id'], 'endpoint': row['endpoint'], 'pair_key': row['pair_key']})
-    if payload.sequence is not None and not payload.sequence.strip():
-        raise HTTPException(422, "Sequence must not be empty")
-    if payload.sequence is not None and len(payload.sequence) > 2000:
-        raise HTTPException(422, "Sequence is too long")
-    try:
-        return predict(parent[0], payload.sequence, candidates, aliases, library)
-    except (ValueError, RuntimeError) as error:
-        raise HTTPException(422, str(error)) from error
-
-
-class StructureExportRequest(BaseModel):
+class StructureExportRequest(BaseModel, extra="forbid"):
     structure_hashes: list[str]
     format: str
-    predictions: list[PredictionRequest] = []
-
-
-def prediction_export_rows(project_id: int, requests: list[PredictionRequest]) -> list[dict]:
-    if len(requests) > 100:
-        raise HTTPException(422, "Select at most 100 predictions per export")
-    result = []
-    seen = set()
-    for request in requests:
-        value = predict_sequence(project_id, request)
-        identity = (request.reference_hash, value['smiles'])
-        if identity in seen:
-            continue
-        seen.add(identity)
-        result.append({
-            'source_molecule_id': f'predicted-{len(result) + 1}',
-            'structure_hash': hashlib.sha256(value['smiles'].encode()).hexdigest(),
-            'canonical_isomeric_smiles': value['smiles'], 'sequence': value['sequence'],
-            'status': 'predicted', 'prediction_method': 'additive MMP' if value['predicted_value'] is not None else 'unavailable',
-            'prediction_reason': value['prediction_reason'],
-            'reference_hash': request.reference_hash,
-            **{key: value[key] for key in ('predicted_value', 'delta_activity', 'molecular_weight',
-                'delta_mw', 'logp', 'tpsa', 'hbd', 'hba', 'assay_id', 'endpoint', 'warning')},
-            'evidence': json.dumps(value['evidence']),
-        })
-    return result
 
 
 @app.post("/api/projects/{project_id}/export/structures")
 def export_structures(project_id: int, payload: StructureExportRequest) -> Response:
-    if payload.format not in {"smiles", "sdf"} or not 0 < len(payload.structure_hashes) + len(payload.predictions) <= 5000:
+    if payload.format not in {"smiles", "sdf"} or not 0 < len(payload.structure_hashes) <= 5000:
         raise HTTPException(422, "Select 1–5000 structures and a supported format")
     hashes = list(dict.fromkeys(payload.structure_hashes))
     if any(not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes):
@@ -1018,7 +1091,7 @@ def export_structures(project_id: int, payload: StructureExportRequest) -> Respo
     by_hash = {row["structure_hash"]: row for row in rows}
     if len(by_hash) != len(hashes):
         raise HTTPException(404, "Selected structure is not in this project")
-    export_rows = [dict(by_hash[key]) for key in hashes] + prediction_export_rows(project_id, payload.predictions)
+    export_rows = [dict(by_hash[key]) for key in hashes]
     if payload.format == "smiles":
         body = "".join(f'{row["canonical_isomeric_smiles"]}\t{row["source_molecule_id"]}\n' for row in export_rows)
         return Response(body, media_type="text/plain; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="project-{project_id}-selected.smi"'})
@@ -1044,10 +1117,7 @@ def export_structures(project_id: int, payload: StructureExportRequest) -> Respo
 def export_csv(project_id: int, payload: ExportRequest) -> Response:
     if payload.mode not in {"measurement_rows", "unique_compounds", "selected_compounds"}:
         raise HTTPException(422, "Unsupported export mode")
-    if payload.predictions and payload.mode != "selected_compounds":
-        raise HTTPException(422, "Predictions require selected compounds export")
-    predicted_rows = prediction_export_rows(project_id, payload.predictions)
-    if payload.mode == "selected_compounds" and not payload.structure_hashes and not predicted_rows:
+    if payload.mode == "selected_compounds" and not payload.structure_hashes:
         raise HTTPException(422, "Selected compounds export requires structure hashes")
     with connect() as db:
         require_project(db, project_id)
@@ -1097,7 +1167,7 @@ def export_csv(project_id: int, payload: ExportRequest) -> Response:
                 params,
             ).fetchall()
     output = io.StringIO()
-    if rows or predicted_rows:
+    if rows:
         export_rows = []
         for row in rows:
             item = dict(row)
@@ -1106,12 +1176,6 @@ def export_csv(project_id: int, payload: ExportRequest) -> Response:
                 item["sequence"] = sequence_from_decomposition(json.loads(decomposition_json), aliases) if decomposition_json else ""
                 item["cyclization_links_json"] = item["cyclization_links_json"] or "[]"
             export_rows.append(item)
-        if predicted_rows:
-            if not payload.structure_hashes:
-                export_rows = []
-            for item in export_rows:
-                item['prediction_method'] = ''
-            export_rows.extend(predicted_rows)
         writer = csv.DictWriter(output, fieldnames=list(dict.fromkeys(key for item in export_rows for key in item)))
         writer.writeheader()
         writer.writerows(export_rows)

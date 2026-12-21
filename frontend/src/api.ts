@@ -17,9 +17,19 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function display(value: unknown): string {
+const decimal = new Intl.NumberFormat("en-US", {
+  useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1,
+});
+
+export function display(value: unknown, numericText = false): string {
   if (value === null || value === undefined || value === "") return "—";
-  if (typeof value === "number") return Number.isInteger(value) ? String(value) : value.toFixed(3);
+  if (numericText && typeof value === "string" && /^[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:e[+-]?\d+)?$/i.test(value.trim())
+      && /[.e]/i.test(value) && Number.isFinite(Number(value))) value = Number(value);
+  if (typeof value === "number") {
+    if (Number.isInteger(value)) return String(value);
+    const rounded = decimal.format(value);
+    return rounded === "-0.0" ? "0.0" : rounded;
+  }
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }

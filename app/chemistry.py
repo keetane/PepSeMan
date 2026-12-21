@@ -602,6 +602,16 @@ def _decompose_molecule(molecule: Chem.Mol, canonical: str, structure_hash: str)
             r1 = side if stereo != "D" else None
             r2 = side if stereo == "D" else None
         variant_smiles = _fragment_smiles(molecule, atom_set) or ""
+        # In a detached 4-methoxyproline bridge the two ring arms become
+        # equivalent. RDKit may reverse the fragment's @ tag with atom order.
+        # Derive this display fragment in the canonical whole-residue order.
+        # variant_smiles retains both stereocenters for the identity check.
+        if bridge in {"CO[C@H](C)C", "CO[C@@H](C)C"}:
+            isolated = Chem.MolFromSmiles(variant_smiles)
+            if isolated is not None:
+                backbone = isolated.GetSubstructMatch(Chem.MolFromSmarts("[N;R]-[C;R]-[C]=O"))
+                if backbone and isolated.GetNumAtoms() == len(backbone) + len(bridge_atoms):
+                    bridge = _fragment_smiles(isolated, set(range(isolated.GetNumAtoms())) - set(backbone))
         variant_payload = json.dumps(
             {
                 "fragment": variant_smiles,

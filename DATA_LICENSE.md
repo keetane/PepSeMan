@@ -6,11 +6,11 @@
 
 The `Nonstandard Sources` field links to PubChem compound records for reference. Linked resources retain their own terms. See [NCBI policies](https://www.ncbi.nlm.nih.gov/home/about/policies/). The original generator is not included. No separate open-data license is granted here for third-party materials.
 
-SHA-256 of the distributed SDF (LF line endings): `f86c559f704160119a20382ad57bdd3340c2cb701c22d9940369e136b2746589`.
+SHA-256 of the distributed SDF (LF line endings): `5e8149db97bd3de2f0388e3ca75d70f744ec650ed37e67575a3492b2fdec3bc3`.
 
 ## Excluded local ChEMBL data
 
-The source CSVs below are local test inputs expected under `data/source/`; they and the derived `templates/sequence_dictionary.json` are **not tracked in this repository**. They contain or are derived from ChEMBL database exports and are **not** covered by PepSeMan's MIT software license. This public repository was initialized from a source-only snapshot, without the earlier dataset commits. The prior repository was retained as a private archive; forks, clones, or cached views of earlier revisions may still exist elsewhere. GitHub Pages publication has been canceled.
+The source CSVs below are local test inputs expected under `data/source/`; they and the derived `templates/sequence_dictionary.json` are **not tracked in this repository**. They contain or are derived from ChEMBL database exports and are **not** covered by PepSeMan's MIT software license. This public repository was initialized from a source-only snapshot, without the earlier dataset commits. The prior repository was retained as a private archive; forks, clones, or cached views of earlier revisions may still exist elsewhere. GitHub Pages displays only the synthetic example and its computed results.
 
 | File | Provenance recorded in this repository | Data terms |
 | --- | --- | --- |

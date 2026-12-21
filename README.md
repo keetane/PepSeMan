@@ -4,6 +4,14 @@ PepSeMan is a local-first prototype for exploring residue-level matched molecula
 
 This is research software, not a validated prediction or clinical decision tool. It runs on your computer; no ChEMBL API or other network service is required at runtime.
 
+## [Open the browser demo](https://keetane.github.io/PepSeMan/)
+
+Explore 902 synthetic peptides and 2,917 matched pairs without installing anything. Try searching for `PSM-1-0401`, selecting a partner, then switching to **MMP rank**. Yellow marks show the changed residue in the sequences. All activity values are simulated.
+
+The GitHub Pages demo is read-only. It uses precomputed structures, has no upload form and does not connect to a PepSeMan API. For importing your own files, scatter plots, editing the dictionary, exports and the full analysis interface, [install locally](install.md). Private project databases and custom dictionary entries are excluded.
+
+To rebuild the demo with the local Python environment, run `python -m scripts.build_pages` from the repository root. Serve only the generated folder with `python -m http.server 8100 --bind 127.0.0.1 --directory data/pages-site`. The builder checks the SHA-256 of the bundled SDF and uses no project database. The published site uses the root of the separate `gh-pages` branch.
+
 ## What it does
 
 - Imports CSV, SMI, and SDF while retaining original rows, SMILES, measurement provenance, and QC exclusion reasons.
@@ -22,8 +30,8 @@ Each series includes the exact parent and 50 distinct single-residue substitutio
 
 | Parent | Parent ID | Single-substitution IDs |
 | --- | --- | --- |
-| `HAPPYMERRYCHRISTMAS` | `PepSeMan-1-0401` | `PepSeMan-1-0402` through `PepSeMan-1-0451` |
-| `PEPTIDESEQUENCEMAN` | `PepSeMan-2-0401` | `PepSeMan-2-0402` through `PepSeMan-2-0451` |
+| `HAPPYMERRYCHRISTMAS` | `PSM-1-0401` | `PSM-1-0402` through `PSM-1-0451` |
+| `PEPTIDESEQUENCEMAN` | `PSM-2-0401` | `PSM-2-0402` through `PSM-2-0451` |
 
 If you previously imported the 800-record demo, restart the updated server and worker and import the full replacement SDF into a new project. Existing projects keep their original snapshots.
 
@@ -32,7 +40,7 @@ If you previously imported the 800-record demo, restart the updated server and w
 1. Follow [install.md](install.md) to install Python 3.12, Node.js 22 and dependencies, build the UI and start both the server and worker.
 2. In **Project**, enter `PepSeMan.sdf` and click **Create project**. Under **Source file**, choose `examples/PepSeMan.sdf` from your checkout and click **Queue import** once.
 3. Wait for **Job History** to show `complete`. Refresh if necessary. The reference import produced 902 molecules and 2,917 matched pairs.
-4. Open **Analysis** and choose a row in **R Decomposition**. Select a partner in the MMP table to inspect the highlighted substitution and simulated activity difference.
+4. Open **Pair analysis** and choose a row in **R Decomposition**. Select a partner in the MMP table to inspect the highlighted substitution and simulated activity difference.
 
 The app starts with an empty database. The demo is optional and requires no ChEMBL download, private dictionary or API key.
 
@@ -42,11 +50,14 @@ For frontend development, run `cd frontend && npm run dev` separately. Vite serv
 
 | Section | Purpose |
 | --- | --- |
-| **Project** | Create/select projects, import data, inspect QC records and job history, and edit the cross-project sequence dictionary. QC shows five rows per page with ID search and page jump. |
-| **Analysis** | Choose a reference in R Decomposition; inspect its MMP table or scatter plot; select a pair to see the parent scaffold, changed building blocks, and property differences. Cyclic sequences show numbered bridge endpoints and head-to-tail display-origin controls. |
+| **Project** | Create/select projects, import data, and inspect QC records and job history. QC shows five rows per page with ID search and page jump. |
+| **Peptides** | Search by ID or case-sensitive sequence with `*` wildcards, sort measurements, copy sequences and open a selected compound in Pair analysis. |
+| **Pair analysis** | Choose a reference in R Decomposition; inspect its MMP table or scatter plot; select a pair to see the parent scaffold, changed building blocks, and property differences. Cyclic sequences show numbered bridge endpoints and head-to-tail display-origin controls. |
+| **MMP rank** | Select a residue pair on the left to see each matching parent on the right. The yellow `[X]` marks the substitution. Pairs are counted once in lexical order. Δ is convert minus origin in pChEMBL units. Missing or incomparable measurements count toward frequency only. |
+| **Dictionary** | Search shared building blocks, view structures and references, and edit abbreviations across projects. |
 | **Licenses** | View separate code/data terms and credits for direct third-party dependencies. |
 
-Project names normally follow `yyyymmdd_filename`; the combined cyclic test project is named `ring-Peptide`. In the MMP table, the changed building block is highlighted in yellow within the original parent sequence; the Original and Convert columns show the corresponding abbreviations. Linear scaffolds run N→C; head-to-tail structures are drawn as rings. Bridge bonds are color-coded and the changed residue remains yellow. Changing the head-to-tail display origin only rotates the visible sequence; it does not change stored identity or MMP results. The checkbox in the table header selects all pairs for the current parent, including pairs on other pages. CSV export includes the sequences, cyclization links, and active measurement data for the parent and checked partners. The adjacent SMILES and SDF buttons export only the checked partner structures, once per unique structure.
+Project names normally follow `yyyymmdd_filename`; the combined cyclic test project is named `ring-Peptide`. The parent sequence appears above the MMP table. Each row highlights the changed building block in the partner sequence. Linear scaffolds run N→C; head-to-tail structures are drawn as rings. Bridge bonds are color-coded and the changed residue remains yellow. Changing the head-to-tail display origin only rotates the visible sequence; it does not change stored identity or MMP results. The checkbox in the table header selects all pairs for the current parent, including pairs on other pages. CSV export includes the sequences, cyclization links, and active measurement data for the parent and checked partners. The adjacent SMILES and SDF buttons export only the checked partner structures, once per unique structure.
 
 ## Local storage and optional private projects
 
@@ -56,7 +67,9 @@ Runtime SQLite data, all source CSVs, uploads, generated assets, logs, and build
 
 ## Validation and limitations
 
-The MMP table's **New sequence** button, left of the export buttons, adds a temporary parent-derived row. Double-click the sequence to edit in its cell; Enter saves and calculates structure, properties and activity together, while Esc cancels. Clicking elsewhere keeps the input without submitting it. The trash icon beside the sequence deletes that row. Select any added row to use the same Scaffold/BB/Properties viewer as measured pairs, with changed residues highlighted yellow. Exact pChEMBL differences in direct MMPs of the parent are summed within one assay and endpoint, using the compatible group with the most evidence. Without compatible activity evidence, the activity is unavailable but structure, properties and exports remain usable. Structure generation uses known natural L/D residues and shared dictionary abbreviations; unknown or ambiguous abbreviations report their position and prevent structure export. Only same-length residue substitutions with unchanged caps and bridge endpoints are supported. Combination effects are assumed additive and are not experimentally validated. Rows are temporary and are cleared when switching parent/project or reloading. Check rows to include them in CSV, SMILES or SDF exports; select-all includes rows with valid structures. CSV includes the parent, and CSV/SDF distinguish predicted rows and retain activity availability and evidence. SMILES uses a `predicted-` identifier. Structures and predictions are recalculated on export.
+The shared dictionary can also hold reviewed literature building blocks that have never appeared in an imported molecule. These entries include a name, explicit stereochemistry, structure, reported abbreviation and primary-literature links. Custom aliases take precedence over catalog defaults. See [local residue catalogs](docs/RESIDUE_CATALOG.md) for validation, backup and registration; catalog JSON and runtime data remain local and Git-ignored.
+
+The Dictionary tab includes non-acetyl N-terminal caps with editable aliases. The original code remains searchable after renaming. For example, [N757690FC25] identifies the stearoyl group (C18:0).
 
 ```bash
 python -m pytest
