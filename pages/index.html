@@ -6,18 +6,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PepSeMan · Synthetic peptide explorer</title>
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="demo.css">
-<script src="demo.js" defer></script>
+<link rel="stylesheet" href="demo.css?v=2">
+<script src="demo.js?v=2" defer></script>
 </head>
 <body>
 <header><img src="icon.png" alt="" width="38" height="38"><strong>PepSeMan</strong>
-<nav><button id="peptides" aria-pressed="true">Pair analysis</button><button id="rank" aria-pressed="false">MMP rank</button></nav>
+<nav><button id="peptides" aria-pressed="false">Peptides</button><button id="analysis" aria-pressed="true">Pair analysis</button><button id="rank" aria-pressed="false">MMP rank</button><button id="dictionary" aria-pressed="false">Dictionary</button></nav>
 <a href="https://github.com/keetane/PepSeMan/blob/main/install.md">Install full app ↗</a></header>
 <main>
 <div class="summary"><b id="count">Loading synthetic demo…</b><span>Read-only · Simulated activities, no experimental evidence</span></div>
 <div class="layout">
 <section><h2 id="heading">Peptides</h2><input type="search" id="query" aria-label="Search" placeholder="Search ID or sequence · * wildcard">
-<div class="scroll" id="list"></div></section>
+<div id="options"></div><div class="scroll" id="list"></div></section>
 <section id="detail" aria-label="Selection"></section>
 </div>
 <footer>Built with Python and <a href="https://www.rdkit.org/">RDKit</a> · <a href="https://github.com/keetane/PepSeMan">GitHub</a> · <a href="LICENSE.txt">MIT license</a> · <a href="https://github.com/keetane/PepSeMan/blob/main/DATA_LICENSE.md">Data notice</a> · <a href="https://raw.githubusercontent.com/keetane/PepSeMan/main/examples/PepSeMan.sdf">Demo SDF</a></footer>

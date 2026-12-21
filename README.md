@@ -8,6 +8,8 @@ This is research software, not a validated prediction or clinical decision tool.
 
 Explore 902 synthetic peptides and 2,917 matched pairs without installing anything. Try searching for `PSM-1-0401`, selecting a partner, then switching to **MMP rank**. Yellow marks show the changed residue in the sequences. All activity values are simulated.
 
+[Peptides](https://keetane.github.io/PepSeMan/#peptides) supports wildcard search, copying and adjustable columns. [Dictionary](https://keetane.github.io/PepSeMan/#dictionary) lists the 48 distinct residue and cap codes in the demo. Select a code to filter peptides by exact residue.
+
 The GitHub Pages demo is read-only. It uses precomputed structures, has no upload form and does not connect to a PepSeMan API. For importing your own files, scatter plots, editing the dictionary, exports and the full analysis interface, [install locally](install.md). Private project databases and custom dictionary entries are excluded.
 
 To rebuild the demo with the local Python environment, run `python -m scripts.build_pages` from the repository root. Serve only the generated folder with `python -m http.server 8100 --bind 127.0.0.1 --directory data/pages-site`. The builder checks the SHA-256 of the bundled SDF and uses no project database. The published site uses the root of the separate `gh-pages` branch.

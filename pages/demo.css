@@ -30,3 +30,10 @@ mark{background:#ffe460}
 #change{padding-bottom:8px;color:#086960}
 footer{padding:14px 0;line-height:1.8}
 @media(max-width:900px){.layout{display:flex;flex-direction:column;height:auto}section{height:45dvh;min-height:300px}#detail{height:78dvh;min-height:560px}header{gap:7px}header a{margin-left:0}nav{order:3;width:100%}}
+.layout.single{grid-template-columns:minmax(0,1fr)}
+.single #detail{display:none}
+#options:not(:empty){display:flex;gap:12px;flex-wrap:wrap;padding:0 14px 12px;color:#52665f;font-size:13px}
+#options input{margin:0 4px 0 0;accent-color:#087f78}
+.copy{padding:2px 6px;margin-right:8px;color:#006f68;border:1px solid #cad4cc;border-radius:5px;font:13px system-ui}
+.block{display:block;width:180px;height:86px;object-fit:contain}
+@media(max-width:900px){.single section{height:75dvh}nav{gap:4px}nav button{font-size:14px;padding:6px 4px}}

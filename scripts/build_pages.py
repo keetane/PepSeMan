@@ -11,6 +11,7 @@ from rdkit import Chem
 
 from app.chemistry import decompose_smiles, parent_scaffold_svg
 from app.mmp import _matching_sites
+from pages.dictionary import build_dictionary
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "examples/PepSeMan.sdf"
@@ -55,6 +56,7 @@ def build():
                 pairs.append([i, j, pos if kind == "residue" else 0])
     if len(rows) != 902 or len(pairs) != 2917:
         raise ValueError((len(rows), len(pairs)))
+    build_dictionary(OUT, rows)
     (OUT / "demo.json").write_text(json.dumps(dict(rows=rows, pairs=pairs), allow_nan=False), encoding="utf8")
     for file in ("index.html", "demo.css", "demo.js"):
         shutil.copyfile(ROOT / "pages" / file, OUT / file)
