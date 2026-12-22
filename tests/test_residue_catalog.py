@@ -125,3 +125,19 @@ def test_stearoyl_dictionary_alias_and_csv(tmp_path, monkeypatch):
             "structure_hashes": [r["structure_hash"] for r in rows]})
         assert "[Stearoyl]AAAAA" in csv.text
         assert client.put(edit, json={"abbreviation": ""}).json()["abbreviation"] == "[N757690FC25]"
+
+
+def test_public_catalogs_register_together(tmp_path):
+    import json
+    from pathlib import Path
+    from tests.test_service import make_db
+
+    folder = Path(__file__).resolve().parents[1] / "examples"
+    with make_db(tmp_path) as db:
+        for filename, count in [("literature-amino-acids", 79), ("related-variants", 62)]:
+            entries = json.loads((folder / (filename + ".json")).read_text(encoding="utf-8"))
+            assert len(entries) == count
+            register_entries(db, entries)
+        assert db.execute("SELECT count(*) FROM residue_catalog").fetchone()[0] == 141
+    with pytest.raises(ValueError, match="reserved"):
+        prepare_entry(NVA | {"abbreviation": "O"})

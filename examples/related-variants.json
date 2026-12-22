@@ -1,0 +1,932 @@
+[
+  {
+    "abbreviation": "2-Pal",
+    "name": "L-2-pyridylalanine",
+    "smiles": "N[C@@H](Cc1ccccn1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "2-pyridylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40591088/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "3-Pal",
+    "name": "L-3-pyridylalanine",
+    "smiles": "N[C@@H](Cc1cccnc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "3-pyridylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40591088/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "4-Pal",
+    "name": "L-4-pyridylalanine",
+    "smiles": "N[C@@H](Cc1ccncc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-pyridylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40591088/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "4Oxa",
+    "name": "4-Oxaproline",
+    "smiles": "O=C(O)[C@@H]1COCN1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Oxaproline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/2160457/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "4Thp",
+    "name": "4-Thiaproline",
+    "smiles": "O=C(O)[C@@H]1CSCN1",
+    "alpha_cip": "R",
+    "stereo_label": "L; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25158153/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "4ThpO-R",
+    "name": "4-Thiaproline sulfoxide",
+    "smiles": "O=C(O)[C@@H]1C[S@](=O)CN1",
+    "alpha_cip": "R",
+    "stereo_label": "L; Cα R; S R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline sulfoxide",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20221839/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "4ThpO-S",
+    "name": "4-Thiaproline sulfoxide",
+    "smiles": "O=C(O)[C@@H]1C[S@@](=O)CN1",
+    "alpha_cip": "R",
+    "stereo_label": "L; Cα R; S S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline sulfoxide",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20221839/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "4ThpO2",
+    "name": "4-Thiaproline sulfone",
+    "smiles": "O=C(O)[C@@H]1CS(=O)(=O)CN1",
+    "alpha_cip": "R",
+    "stereo_label": "L; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline sulfone",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20221839/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "5Oxa",
+    "name": "5-Oxaproline",
+    "smiles": "O=C(O)[C@@H]1CCON1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "5-Oxaproline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31840512/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Aze",
+    "name": "Azetidine-2-carboxylic acid",
+    "smiles": "O=C(O)[C@@H]1CCN1",
+    "alpha_cip": "S",
+    "stereo_label": "Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Azetidine-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/2081265/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Bpa",
+    "name": "L-4-benzoylphenylalanine",
+    "smiles": "N[C@@H](Cc1ccc(C(=O)c2ccccc2)cc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-benzoylphenylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/11994008/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Chg",
+    "name": "L-cyclohexylglycine",
+    "smiles": "N[C@H](C(=O)O)C1CCCCC1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "cyclohexylglycine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/3656348/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Cit",
+    "name": "L-citrulline",
+    "smiles": "NC(=O)NCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "citrulline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32559094/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "DOPA",
+    "name": "L-3,4-dihydroxyphenylalanine",
+    "smiles": "N[C@@H](Cc1ccc(O)c(O)c1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "3,4-dihydroxyphenylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17360430/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Dmt",
+    "name": "L-2,6-dimethyltyrosine",
+    "smiles": "Cc1cc(O)cc(C)c1C[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "2,6-dimethyltyrosine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23433669/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "F(2F)",
+    "name": "L-2-fluorophenylalanine",
+    "smiles": "N[C@@H](Cc1ccccc1F)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "2-fluorophenylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40168619/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "F(3,4-diF)",
+    "name": "L-3,4-difluorophenylalanine",
+    "smiles": "N[C@@H](Cc1ccc(F)c(F)c1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "3,4-difluorophenylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40168619/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "F(3F)",
+    "name": "L-3-fluorophenylalanine",
+    "smiles": "N[C@@H](Cc1cccc(F)c1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "3-fluorophenylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40168619/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Ind",
+    "name": "Indoline-2-carboxylic acid",
+    "smiles": "O=C(O)[C@@H]1Cc2ccccc2N1",
+    "alpha_cip": "S",
+    "stereo_label": "Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Indoline-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23205571/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "MetO-R",
+    "name": "L-methionine sulfoxide",
+    "smiles": "C[S@](=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S; S R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "methionine sulfoxide",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/3001062/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "MetO-S",
+    "name": "L-methionine sulfoxide",
+    "smiles": "C[S@@](=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S; S S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "methionine sulfoxide",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/3001062/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "O",
+    "name": "L-pyrrolysine (Pyl)",
+    "smiles": "C[C@@H]1CC=N[C@H]1C(=O)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "pyrrolysine (Pyl)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15450490/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "OicRR",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@@H]1C[C@H]2CCCC[C@H]2N1",
+    "alpha_cip": "S",
+    "stereo_label": "2S,3aR,7aR",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "OicRS",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@@H]1C[C@H]2CCCC[C@@H]2N1",
+    "alpha_cip": "S",
+    "stereo_label": "2S,3aR,7aS",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "OicSR",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@@H]1C[C@@H]2CCCC[C@H]2N1",
+    "alpha_cip": "S",
+    "stereo_label": "2S,3aS,7aR",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "OicSS",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@@H]1C[C@@H]2CCCC[C@@H]2N1",
+    "alpha_cip": "S",
+    "stereo_label": "2S,3aS,7aS",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Pen",
+    "name": "L-penicillamine",
+    "smiles": "CC(C)(S)[C@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "L; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "penicillamine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32786636/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Pip",
+    "name": "Pipecolic acid",
+    "smiles": "O=C(O)[C@@H]1CCCCN1",
+    "alpha_cip": "S",
+    "stereo_label": "Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Pipecolic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27730525/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "SeMet",
+    "name": "L-selenomethionine",
+    "smiles": "C[Se]CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "selenomethionine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18357559/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Tic",
+    "name": "1,2,3,4-Tetrahydroisoquinoline-3-carboxylic acid",
+    "smiles": "O=C(O)[C@@H]1Cc2ccccc2CN1",
+    "alpha_cip": "S",
+    "stereo_label": "Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "1,2,3,4-Tetrahydroisoquinoline-3-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21235510/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Tle",
+    "name": "L-tert-leucine",
+    "smiles": "CC(C)(C)[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "tert-leucine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/8819144/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "W(5F)",
+    "name": "L-5-fluorotryptophan",
+    "smiles": "N[C@@H](Cc1c[nH]c2ccc(F)cc12)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "5-fluorotryptophan",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38687675/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "W(6F)",
+    "name": "L-6-fluorotryptophan",
+    "smiles": "N[C@@H](Cc1c[nH]c2cc(F)ccc12)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "6-fluorotryptophan",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38687675/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "W(7F)",
+    "name": "L-7-fluorotryptophan",
+    "smiles": "N[C@@H](Cc1c[nH]c2c(F)cccc12)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "7-fluorotryptophan",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38687675/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Y(3,5-diI)",
+    "name": "L-3,5-diiodotyrosine (DIT)",
+    "smiles": "N[C@@H](Cc1cc(I)c(O)c(I)c1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "3,5-diiodotyrosine (DIT)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15627961/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Y(3I)",
+    "name": "L-3-iodotyrosine (MIT)",
+    "smiles": "N[C@@H](Cc1ccc(O)c(I)c1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "3-iodotyrosine (MIT)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15627961/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Y(SO3H)",
+    "name": "L-tyrosine O-sulfate",
+    "smiles": "N[C@@H](Cc1ccc(OS(=O)(=O)O)cc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "tyrosine O-sulfate",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/16712511/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "aMeF",
+    "name": "L-alpha-methylphenylalanine",
+    "smiles": "C[C@](N)(Cc1ccccc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "alpha-methylphenylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32368841/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "alloI",
+    "name": "L-allo-isoleucine",
+    "smiles": "CC[C@@H](C)[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "allo-isoleucine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/670085/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "alloT",
+    "name": "L-allo-threonine",
+    "smiles": "C[C@H](O)[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "allo-threonine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/10804565/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "d4Oxa",
+    "name": "4-Oxaproline",
+    "smiles": "O=C(O)[C@H]1COCN1",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Oxaproline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/2160457/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "d4Thp",
+    "name": "4-Thiaproline",
+    "smiles": "O=C(O)[C@H]1CSCN1",
+    "alpha_cip": "S",
+    "stereo_label": "D; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25158153/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "d4ThpO-R",
+    "name": "4-Thiaproline sulfoxide",
+    "smiles": "O=C(O)[C@H]1C[S@](=O)CN1",
+    "alpha_cip": "S",
+    "stereo_label": "D; Cα S; S R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline sulfoxide",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20221839/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "d4ThpO-S",
+    "name": "4-Thiaproline sulfoxide",
+    "smiles": "O=C(O)[C@H]1C[S@@](=O)CN1",
+    "alpha_cip": "S",
+    "stereo_label": "D; Cα S; S S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline sulfoxide",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20221839/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "d4ThpO2",
+    "name": "4-Thiaproline sulfone",
+    "smiles": "O=C(O)[C@H]1CS(=O)(=O)CN1",
+    "alpha_cip": "S",
+    "stereo_label": "D; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-Thiaproline sulfone",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20221839/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "d5Oxa",
+    "name": "5-Oxaproline",
+    "smiles": "O=C(O)[C@H]1CCON1",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "5-Oxaproline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31840512/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dAze",
+    "name": "Azetidine-2-carboxylic acid",
+    "smiles": "O=C(O)[C@H]1CCN1",
+    "alpha_cip": "R",
+    "stereo_label": "Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Azetidine-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/2081265/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dBpa",
+    "name": "D-4-benzoylphenylalanine",
+    "smiles": "N[C@H](Cc1ccc(C(=O)c2ccccc2)cc1)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "4-benzoylphenylalanine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/11994008/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dChg",
+    "name": "D-cyclohexylglycine",
+    "smiles": "N[C@@H](C(=O)O)C1CCCCC1",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "cyclohexylglycine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/3656348/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dCit",
+    "name": "D-citrulline",
+    "smiles": "NC(=O)NCCC[C@@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "citrulline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32559094/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dDmt",
+    "name": "D-2,6-dimethyltyrosine",
+    "smiles": "Cc1cc(O)cc(C)c1C[C@@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "2,6-dimethyltyrosine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23433669/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dInd",
+    "name": "Indoline-2-carboxylic acid",
+    "smiles": "O=C(O)[C@H]1Cc2ccccc2N1",
+    "alpha_cip": "R",
+    "stereo_label": "Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Indoline-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23205571/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dOicRR",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@H]1C[C@H]2CCCC[C@H]2N1",
+    "alpha_cip": "R",
+    "stereo_label": "2R,3aR,7aR",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dOicRS",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@H]1C[C@H]2CCCC[C@@H]2N1",
+    "alpha_cip": "R",
+    "stereo_label": "2R,3aR,7aS",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dOicSR",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@H]1C[C@@H]2CCCC[C@H]2N1",
+    "alpha_cip": "R",
+    "stereo_label": "2R,3aS,7aR",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dOicSS",
+    "name": "Octahydroindole-2-carboxylic acid",
+    "smiles": "O=C(O)[C@H]1C[C@@H]2CCCC[C@@H]2N1",
+    "alpha_cip": "R",
+    "stereo_label": "2R,3aS,7aS",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Octahydroindole-2-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27959372/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dPen",
+    "name": "D-penicillamine",
+    "smiles": "CC(C)(S)[C@@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "D; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "penicillamine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32786636/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dPip",
+    "name": "Pipecolic acid",
+    "smiles": "O=C(O)[C@H]1CCCCN1",
+    "alpha_cip": "R",
+    "stereo_label": "Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "Pipecolic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27730525/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dTic",
+    "name": "1,2,3,4-Tetrahydroisoquinoline-3-carboxylic acid",
+    "smiles": "O=C(O)[C@H]1Cc2ccccc2CN1",
+    "alpha_cip": "R",
+    "stereo_label": "Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "1,2,3,4-Tetrahydroisoquinoline-3-carboxylic acid",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21235510/",
+        "locator": "Related ring system; stereoisomers enumerated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dTle",
+    "name": "D-tert-leucine",
+    "smiles": "CC(C)(C)[C@@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "tert-leucine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/8819144/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "dhCit",
+    "name": "D-homocitrulline",
+    "smiles": "NC(=O)NCCCC[C@@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα R",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "homocitrulline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32559094/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  },
+  {
+    "abbreviation": "hCit",
+    "name": "L-homocitrulline",
+    "smiles": "NC(=O)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα S",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "homocitrulline",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32559094/",
+        "locator": "Related residue family; individual stereoisomers and substitution patterns generated locally"
+      }
+    ]
+  }
+]

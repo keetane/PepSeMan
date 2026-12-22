@@ -7,7 +7,7 @@ from app.sequence import residue_token, valid_alias
 
 
 def prepare_entry(entry):
-    if len(entry['abbreviation']) < 2 or not valid_alias(entry['abbreviation']):
+    if not valid_alias(entry['abbreviation']) or (len(entry['abbreviation']) < 2 and entry['abbreviation'] != 'O'):
         raise ValueError('Invalid catalog abbreviation')
     if entry['abbreviation'].casefold() in {'ac', 'oh', 'nh2'}:
         raise ValueError('Terminal-cap abbreviations are reserved')
@@ -38,6 +38,10 @@ def prepare_entry(entry):
     if parsed.status != 'accepted' or len(parsed.residues) != 5:
         raise ValueError('Building block could not round-trip through the peptide parser')
     residue = parsed.residues[2]
+    if entry['abbreviation'] == 'O' and residue.variant_hash != (
+        '30db68a00287ac837b8ecbd09aa1cc79cd8c369958cdd549073e2c1fc5526aa8'
+    ):
+        raise ValueError('O is reserved for L-pyrrolysine')
     if not residue_token(residue).startswith('['):
         raise ValueError('Natural L/D codes are fixed and excluded from this catalog')
     ca = Chem.MolFromSmiles(parsed.canonical_smiles).GetAtomWithIdx(residue.anchors['ca'])

@@ -69,7 +69,7 @@ Runtime SQLite data, all source CSVs, uploads, generated assets, logs, and build
 
 ## Validation and limitations
 
-The shared dictionary can also hold reviewed literature building blocks that have never appeared in an imported molecule. These entries include a name, explicit stereochemistry, structure, reported abbreviation and primary-literature links. Custom aliases take precedence over catalog defaults. See [local residue catalogs](docs/RESIDUE_CATALOG.md) for validation, backup and registration; catalog JSON and runtime data remain local and Git-ignored.
+The shared dictionary can also hold reviewed literature building blocks that have never appeared in an imported molecule. These entries include a name, explicit stereochemistry, structure, reported abbreviation and primary-literature links. Custom aliases take precedence over catalog defaults. The optional [literature catalog](examples/literature-amino-acids.json) has 79 entries with specific reference notes. A separate [supplement](examples/related-variants.json) contains 62 locally generated variants with family-level references. See [registration instructions](docs/RESIDUE_CATALOG.md) and [data terms](DATA_LICENSE.md). Neither file contains project measurements or user overrides.
 
 The Dictionary tab includes non-acetyl N-terminal caps with editable aliases. The original code remains searchable after renaming. For example, [N757690FC25] identifies the stearoyl group (C18:0).
 

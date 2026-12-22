@@ -1,0 +1,1187 @@
+[
+  {
+    "abbreviation": "1-Nal",
+    "name": "L-1-naphthylalanine",
+    "smiles": "N[C@@H](Cc1cccc2ccccc12)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "1-Nal",
+    "references": [
+      {
+        "title": "Hydrophobic core of peptide bilayer nanoribbons",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349901/",
+        "locator": "Ac-(XKXE)2-NH2 aromatic substitutions"
+      }
+    ]
+  },
+  {
+    "abbreviation": "2-Nal",
+    "name": "L-2-naphthylalanine",
+    "smiles": "N[C@@H](Cc1ccc2ccccc2c1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "2-Nal",
+    "references": [
+      {
+        "title": "Hydrophobic core of peptide bilayer nanoribbons",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349901/",
+        "locator": "Ac-(XKXE)2-NH2 aromatic substitutions"
+      }
+    ]
+  },
+  {
+    "abbreviation": "ADMA",
+    "name": "Asymmetric dimethyl-L-arginine",
+    "smiles": "CN(C)C(=N)NCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "ADMA",
+    "references": [
+      {
+        "title": "PubMed 15494416",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15494416/",
+        "locator": "Asymmetric dimethyl-L-arginine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Abu",
+    "name": "L-2-Aminobutyric acid",
+    "smiles": "CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Abu",
+    "references": [
+      {
+        "title": "Disulfide-less maurocalcine analog for intracellular transport",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2652642/",
+        "locator": "Design and synthesis: cysteine replacement by 2-aminobutyric acid"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Agb",
+    "name": "L-2-amino-4-guanidinobutyric acid (L-norarginine)",
+    "smiles": "N=C(N)NCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Agb",
+    "references": [
+      {
+        "title": "Arginine and lysine analogs in peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023086/",
+        "locator": "Figure 1"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Aha",
+    "name": "L-azidohomoalanine",
+    "smiles": "[N-]=[N+]=NCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Aha",
+    "references": [
+      {
+        "title": "Methionine analog incorporation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10380393/",
+        "locator": "Aha and Hpg incorporation"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Aib",
+    "name": "2-Aminoisobutyric acid",
+    "smiles": "CC(C)(N)C(=O)O",
+    "alpha_cip": "achiral",
+    "stereo_label": "Achiral",
+    "reported_abbreviation": "Aib",
+    "references": [
+      {
+        "title": "Zerfas et al. — Unnatural-amino-acid probes for proteasome activity",
+        "url": "https://doi.org/10.1021/acschembio.0c00634",
+        "locator": "Figure 3 and Results: S1 substitution library"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Bip",
+    "name": "L-4-biphenylalanine",
+    "smiles": "N[C@@H](Cc1ccc(-c2ccccc2)cc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Bip",
+    "references": [
+      {
+        "title": "Hydrophobic core of peptide bilayer nanoribbons",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349901/",
+        "locator": "Ac-(XKXE)2-NH2 aromatic substitutions"
+      }
+    ]
+  },
+  {
+    "abbreviation": "C(Bu)",
+    "name": "S-n-butyl-L-cysteine",
+    "smiles": "CCCCSC[C@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "S-n-butyl-L-cysteine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19126298/",
+        "locator": "Free amino acid"
+      }
+    ]
+  },
+  {
+    "abbreviation": "C(Et)",
+    "name": "S-ethyl-L-cysteine",
+    "smiles": "CCSC[C@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "S-ethyl-L-cysteine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19126298/",
+        "locator": "Free amino acid"
+      }
+    ]
+  },
+  {
+    "abbreviation": "C(Me)",
+    "name": "S-methyl-L-cysteine",
+    "smiles": "CSC[C@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 6506751",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/6506751/",
+        "locator": "S-methyl-L-cysteine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "C(Pr)",
+    "name": "S-n-propyl-L-cysteine",
+    "smiles": "CCCSC[C@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "S-n-propyl-L-cysteine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19126298/",
+        "locator": "Free amino acid"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Cha",
+    "name": "L-Cyclohexylalanine",
+    "smiles": "N[C@@H](CC1CCCCC1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Cha",
+    "references": [
+      {
+        "title": "Zerfas et al. — Unnatural-amino-acid probes for proteasome activity",
+        "url": "https://doi.org/10.1021/acschembio.0c00634",
+        "locator": "Figure 3 and Results: S1 substitution library"
+      }
+    ]
+  },
+  {
+    "abbreviation": "D(Me)",
+    "name": "L-aspartic acid beta-methyl ester",
+    "smiles": "COC(=O)C[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 8561787",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/8561787/",
+        "locator": "L-aspartic acid beta-methyl ester"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Dab",
+    "name": "L-2,4-diaminobutyric acid",
+    "smiles": "NCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Dab",
+    "references": [
+      {
+        "title": "Arginine and lysine analogs in peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023086/",
+        "locator": "Figure 1"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Dap",
+    "name": "L-2,3-diaminopropionic acid",
+    "smiles": "NC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Dap",
+    "references": [
+      {
+        "title": "Arginine and lysine analogs in peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023086/",
+        "locator": "Figure 1"
+      }
+    ]
+  },
+  {
+    "abbreviation": "E(Me)",
+    "name": "L-glutamic acid gamma-methyl ester",
+    "smiles": "COC(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 323255",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/323255/",
+        "locator": "L-glutamic acid gamma-methyl ester"
+      }
+    ]
+  },
+  {
+    "abbreviation": "F(4Cl)",
+    "name": "L-4-Chlorophenylalanine",
+    "smiles": "N[C@@H](Cc1ccc(Cl)cc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Phe(4-Cl)",
+    "references": [
+      {
+        "title": "Zerfas et al. — Unnatural-amino-acid probes for proteasome activity",
+        "url": "https://doi.org/10.1021/acschembio.0c00634",
+        "locator": "Figure 3 and Results: S1 substitution library"
+      }
+    ]
+  },
+  {
+    "abbreviation": "F(4F)",
+    "name": "L-4-Fluorophenylalanine",
+    "smiles": "N[C@@H](Cc1ccc(F)cc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Fpa",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "F(4NO2)",
+    "name": "L-4-Nitrophenylalanine",
+    "smiles": "N[C@@H](Cc1ccc([N+](=O)[O-])cc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Phe(4-NO2)",
+    "references": [
+      {
+        "title": "Zerfas et al. — Unnatural-amino-acid probes for proteasome activity",
+        "url": "https://doi.org/10.1021/acschembio.0c00634",
+        "locator": "Figure 3 and Results: S1 substitution library"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Flp",
+    "name": "L-4-fluoroproline",
+    "smiles": "O=C(O)[C@@H]1C[C@@H](F)CN1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); C4 R",
+    "reported_abbreviation": "Flp",
+    "references": [
+      {
+        "title": "Stereoelectronic effects on polyproline interconversion",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2777371/",
+        "locator": "Substituted proline series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "H(Me,pi)",
+    "name": "Nπ-methyl-L-histidine (proximal)",
+    "smiles": "Cn1cncc1C[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 19156770",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19156770/",
+        "locator": "Nπ-methyl-L-histidine (proximal)"
+      }
+    ]
+  },
+  {
+    "abbreviation": "H(Me,tau)",
+    "name": "Nτ-methyl-L-histidine (distal)",
+    "smiles": "Cn1cnc(C[C@H](N)C(=O)O)c1",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 19156770",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19156770/",
+        "locator": "Nτ-methyl-L-histidine (distal)"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Hpg",
+    "name": "L-homopropargylglycine",
+    "smiles": "C#CCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Hpg",
+    "references": [
+      {
+        "title": "Methionine analog incorporation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10380393/",
+        "locator": "Aha and Hpg incorporation"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Hyp",
+    "name": "L-4-hydroxyproline",
+    "smiles": "O=C(O)[C@@H]1C[C@@H](O)CN1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); C4 R",
+    "reported_abbreviation": "Hyp",
+    "references": [
+      {
+        "title": "Stereoelectronic effects on polyproline interconversion",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2777371/",
+        "locator": "Substituted proline series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "K(Et)",
+    "name": "N6-ethyl-L-lysine",
+    "smiles": "CCNCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N6-ethyl-L-lysine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/3132206/",
+        "locator": "Modified lysine in enzyme peptide"
+      }
+    ]
+  },
+  {
+    "abbreviation": "K(Me)",
+    "name": "L-Nε-methyllysine",
+    "smiles": "CNCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "H3K4me1",
+    "references": [
+      {
+        "title": "Histone H3 binding to KDM5A PHD1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6327041/",
+        "locator": "Table 1, H3K4 methylation states"
+      }
+    ]
+  },
+  {
+    "abbreviation": "K(Me2)",
+    "name": "L-Nε-dimethyllysine",
+    "smiles": "CN(C)CCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "H3K4me2",
+    "references": [
+      {
+        "title": "Histone H3 binding to KDM5A PHD1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6327041/",
+        "locator": "Table 1, H3K4 methylation states"
+      }
+    ]
+  },
+  {
+    "abbreviation": "K(Me3)",
+    "name": "L-Nε-trimethyllysine",
+    "smiles": "C[N+](C)(C)CCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "H3K4me3",
+    "references": [
+      {
+        "title": "Histone H3 binding to KDM5A PHD1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6327041/",
+        "locator": "Table 1, H3K4 methylation states"
+      }
+    ]
+  },
+  {
+    "abbreviation": "KAc",
+    "name": "L-Nε-acetyllysine",
+    "smiles": "CC(=O)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Kac",
+    "references": [
+      {
+        "title": "AF9 YEATS recognition of acylated histone peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841940/",
+        "locator": "Figure 1B, H3K9 acylation series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Kbu",
+    "name": "L-Nε-butyryllysine",
+    "smiles": "CCCC(=O)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Kbu",
+    "references": [
+      {
+        "title": "AF9 YEATS recognition of acylated histone peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841940/",
+        "locator": "Figure 1B, H3K9 acylation series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Kcr",
+    "name": "L-Nε-(E)-crotonyllysine",
+    "smiles": "C/C=C/C(=O)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Kcr",
+    "references": [
+      {
+        "title": "AF9 YEATS recognition of acylated histone peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841940/",
+        "locator": "Figure 1B, H3K9 acylation series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Kfo",
+    "name": "L-Nε-formyllysine",
+    "smiles": "N[C@@H](CCCCNC=O)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Kfo",
+    "references": [
+      {
+        "title": "AF9 YEATS recognition of acylated histone peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841940/",
+        "locator": "Figure 1B, H3K9 acylation series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Khib",
+    "name": "L-Nε-2-hydroxyisobutyryllysine",
+    "smiles": "CC(C)(O)C(=O)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Khib",
+    "references": [
+      {
+        "title": "AF9 YEATS recognition of acylated histone peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841940/",
+        "locator": "Figure 1B, H3K9 acylation series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Kpr",
+    "name": "L-Nε-propionyllysine",
+    "smiles": "CCC(=O)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Kpr",
+    "references": [
+      {
+        "title": "AF9 YEATS recognition of acylated histone peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841940/",
+        "locator": "Figure 1B, H3K9 acylation series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Ksu",
+    "name": "L-Nε-succinyllysine",
+    "smiles": "N[C@@H](CCCCNC(=O)CCC(=O)O)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Ksu",
+    "references": [
+      {
+        "title": "AF9 YEATS recognition of acylated histone peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841940/",
+        "locator": "Figure 1B, H3K9 acylation series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "M(Me)",
+    "name": "S-methyl-L-methionine",
+    "smiles": "C[S+](C)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 21895670",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21895670/",
+        "locator": "S-methyl-L-methionine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "MMA",
+    "name": "Monomethyl-L-arginine",
+    "smiles": "CNC(=N)NCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "MMA",
+    "references": [
+      {
+        "title": "PubMed 15494416",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15494416/",
+        "locator": "Monomethyl-L-arginine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "MeA",
+    "name": "Nα-Methyl-L-alanine",
+    "smiles": "CN[C@@H](C)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Mal",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "MeF",
+    "name": "Nα-Methyl-L-phenylalanine",
+    "smiles": "CN[C@@H](Cc1ccccc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Mpa",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "MeL",
+    "name": "Nα-Methyl-L-leucine",
+    "smiles": "CN[C@@H](CC(C)C)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Mle",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "MetO2",
+    "name": "L-Methionine sulfone",
+    "smiles": "CS(=O)(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); sulfur not stereogenic",
+    "reported_abbreviation": "Met(O2)",
+    "references": [
+      {
+        "title": "Zerfas et al. — Unnatural-amino-acid probes for proteasome activity",
+        "url": "https://doi.org/10.1021/acschembio.0c00634",
+        "locator": "Figure 3 and Results: S1 substitution library"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Mop",
+    "name": "L-4-methoxyproline",
+    "smiles": "CO[C@H]1CN[C@H](C(=O)O)C1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); C4 R",
+    "reported_abbreviation": "Mop",
+    "references": [
+      {
+        "title": "Stereoelectronic effects on polyproline interconversion",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2777371/",
+        "locator": "Substituted proline series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "N(Et)",
+    "name": "N4-ethyl-L-asparagine",
+    "smiles": "CCNC(=O)C[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N4-ethyl-L-asparagine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25650/",
+        "locator": "Free amino acid"
+      }
+    ]
+  },
+  {
+    "abbreviation": "N(EtOH)",
+    "name": "N4-(2-hydroxyethyl)-L-asparagine",
+    "smiles": "N[C@@H](CC(=O)NCCO)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N4-(2-hydroxyethyl)-L-asparagine",
+        "url": "https://doi.org/10.1042/bj0810154",
+        "locator": "Free amino acid"
+      }
+    ]
+  },
+  {
+    "abbreviation": "N(Me)",
+    "name": "N4-methyl-L-asparagine",
+    "smiles": "CNC(=O)C[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 3122783",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/3122783/",
+        "locator": "N4-methyl-L-asparagine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "N(Me2)",
+    "name": "N4,N4-dimethyl-L-asparagine",
+    "smiles": "CN(C)C(=O)C[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N4,N4-dimethyl-L-asparagine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/448689/",
+        "locator": "Oxytocin analogue"
+      }
+    ]
+  },
+  {
+    "abbreviation": "N(Pr2)",
+    "name": "N4,N4-di-n-propyl-L-asparagine",
+    "smiles": "CCCN(CCC)C(=O)C[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N4,N4-di-n-propyl-L-asparagine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/7205889/",
+        "locator": "Angiotensin II analogue"
+      }
+    ]
+  },
+  {
+    "abbreviation": "N(iPr2)",
+    "name": "N4,N4-diisopropyl-L-asparagine",
+    "smiles": "CC(C)N(C(=O)C[C@H](N)C(=O)O)C(C)C",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N4,N4-diisopropyl-L-asparagine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/7205889/",
+        "locator": "Angiotensin II analogue"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Nle",
+    "name": "L-Norleucine",
+    "smiles": "CCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Nle",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Nva",
+    "name": "L-Norvaline",
+    "smiles": "CCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Nva",
+    "references": [
+      {
+        "title": "Zerfas et al. — Unnatural-amino-acid probes for proteasome activity",
+        "url": "https://doi.org/10.1021/acschembio.0c00634",
+        "locator": "Figure 3 and Results: S1 substitution library"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Orn",
+    "name": "L-Ornithine",
+    "smiles": "NCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Orn",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Phg",
+    "name": "L-Phenylglycine",
+    "smiles": "N[C@H](C(=O)O)c1ccccc1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Phg",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Q(Bu)",
+    "name": "N5-n-butyl-L-glutamine",
+    "smiles": "CCCCNC(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N5-n-butyl-L-glutamine",
+        "url": "https://doi.org/10.1080/00021369.1985.10867191",
+        "locator": "Free gamma-glutamyl alkylamide"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Q(Me)",
+    "name": "N5-methyl-L-glutamine",
+    "smiles": "CNC(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 331083",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/331083/",
+        "locator": "N5-methyl-L-glutamine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Q(Me2)",
+    "name": "N5,N5-dimethyl-L-glutamine",
+    "smiles": "CN(C)C(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N5,N5-dimethyl-L-glutamine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/7359537/",
+        "locator": "Oxytocin analogue"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Q(Pentyl)",
+    "name": "N5-n-pentyl-L-glutamine",
+    "smiles": "CCCCCNC(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N5-n-pentyl-L-glutamine",
+        "url": "https://doi.org/10.1080/00021369.1985.10867191",
+        "locator": "Free gamma-glutamyl alkylamide"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Q(Pr)",
+    "name": "N5-n-propyl-L-glutamine",
+    "smiles": "CCCNC(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N5-n-propyl-L-glutamine",
+        "url": "https://doi.org/10.1080/00021369.1985.10867191",
+        "locator": "Free gamma-glutamyl alkylamide"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Q(Pr2)",
+    "name": "N5,N5-di-n-propyl-L-glutamine",
+    "smiles": "CCCN(CCC)C(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N5,N5-di-n-propyl-L-glutamine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/7359537/",
+        "locator": "Oxytocin analogue"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Q(iBu)",
+    "name": "N5-isobutyl-L-glutamine",
+    "smiles": "CC(C)CNC(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "N5-isobutyl-L-glutamine",
+        "url": "https://doi.org/10.1080/00021369.1985.10867191",
+        "locator": "Free gamma-glutamyl alkylamide"
+      }
+    ]
+  },
+  {
+    "abbreviation": "S(Me)",
+    "name": "O-methyl-L-serine",
+    "smiles": "COC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 24105608",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24105608/",
+        "locator": "O-methyl-L-serine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "SDMA",
+    "name": "Symmetric dimethyl-L-arginine",
+    "smiles": "CN=C(NC)NCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "SDMA",
+    "references": [
+      {
+        "title": "PubMed 15494416",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15494416/",
+        "locator": "Symmetric dimethyl-L-arginine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Sar",
+    "name": "Sarcosine (N-methylglycine)",
+    "smiles": "CNCC(=O)O",
+    "alpha_cip": "achiral",
+    "stereo_label": "Achiral",
+    "reported_abbreviation": "Sar",
+    "references": [
+      {
+        "title": "Liu et al. — Cyclic peptide ligands against human prolactin receptor",
+        "url": "https://doi.org/10.1016/j.bmc.2008.01.015",
+        "locator": "Section 2.1: library building blocks"
+      }
+    ]
+  },
+  {
+    "abbreviation": "T(Me)",
+    "name": "O-methyl-L-threonine",
+    "smiles": "CO[C@H](C)[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 376849",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/376849/",
+        "locator": "O-methyl-L-threonine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Theanine",
+    "name": "L-Theanine (Q(Et), N5-ethyl-L-glutamine)",
+    "smiles": "CCNC(=O)CC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "L-Theanine (Q(Et), N5-ethyl-L-glutamine)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26058139/",
+        "locator": "Tea seedlings"
+      }
+    ]
+  },
+  {
+    "abbreviation": "U(Me)",
+    "name": "Se-methyl-L-selenocysteine",
+    "smiles": "C[Se]C[C@H](N)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 25444999",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25444999/",
+        "locator": "Se-methyl-L-selenocysteine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "W(Me)",
+    "name": "1-methyl-L-tryptophan",
+    "smiles": "Cn1cc(C[C@H](N)C(=O)O)c2ccccc21",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 39239664",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39239664/",
+        "locator": "1-methyl-L-tryptophan"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Y(Et)",
+    "name": "O-ethyl-L-tyrosine",
+    "smiles": "CCOc1ccc(C[C@H](N)C(=O)O)cc1",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "O-ethyl-L-tyrosine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/7461030/",
+        "locator": "Vasopressin analogue"
+      }
+    ]
+  },
+  {
+    "abbreviation": "Y(Me)",
+    "name": "O-methyl-L-tyrosine",
+    "smiles": "COc1ccc(C[C@H](N)C(=O)O)cc1",
+    "alpha_cip": "S",
+    "stereo_label": "L",
+    "reported_abbreviation": "",
+    "references": [
+      {
+        "title": "PubMed 30081668",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30081668/",
+        "locator": "O-methyl-L-tyrosine"
+      }
+    ]
+  },
+  {
+    "abbreviation": "cisFlp",
+    "name": "L-4-fluoroproline",
+    "smiles": "O=C(O)[C@@H]1C[C@H](F)CN1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); C4 S",
+    "reported_abbreviation": "flp",
+    "references": [
+      {
+        "title": "Stereoelectronic effects on polyproline interconversion",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2777371/",
+        "locator": "Substituted proline series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "cisHyp",
+    "name": "L-4-hydroxyproline",
+    "smiles": "O=C(O)[C@@H]1C[C@H](O)CN1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); C4 S",
+    "reported_abbreviation": "hyp",
+    "references": [
+      {
+        "title": "Stereoelectronic effects on polyproline interconversion",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2777371/",
+        "locator": "Substituted proline series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "cisMop",
+    "name": "L-4-methoxyproline",
+    "smiles": "CO[C@@H]1CN[C@H](C(=O)O)C1",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); C4 S",
+    "reported_abbreviation": "mop",
+    "references": [
+      {
+        "title": "Stereoelectronic effects on polyproline interconversion",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2777371/",
+        "locator": "Substituted proline series"
+      }
+    ]
+  },
+  {
+    "abbreviation": "d2-Nal",
+    "name": "D-2-naphthylalanine",
+    "smiles": "N[C@H](Cc1ccc2ccccc2c1)C(=O)O",
+    "alpha_cip": "R",
+    "stereo_label": "D; Cα (R)",
+    "reported_abbreviation": "D-Nal",
+    "references": [
+      {
+        "title": "Bicyclic peptide library targeting Ras",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4180945/",
+        "locator": "Figure 1 and library composition"
+      }
+    ]
+  },
+  {
+    "abbreviation": "hF",
+    "name": "L-homophenylalanine",
+    "smiles": "N[C@@H](CCc1ccccc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Hph",
+    "references": [
+      {
+        "title": "Hydrophobic core of peptide bilayer nanoribbons",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8349901/",
+        "locator": "Ac-(XKXE)2-NH2 aromatic substitutions"
+      }
+    ]
+  },
+  {
+    "abbreviation": "hR",
+    "name": "L-homoarginine",
+    "smiles": "N=C(N)NCCCC[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "hArg",
+    "references": [
+      {
+        "title": "Arginine and lysine analogs in peptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023086/",
+        "locator": "Figure 1"
+      }
+    ]
+  },
+  {
+    "abbreviation": "hS",
+    "name": "L-Homoserine",
+    "smiles": "N[C@@H](CCO)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "Hse",
+    "references": [
+      {
+        "title": "Zerfas et al. — Unnatural-amino-acid probes for proteasome activity",
+        "url": "https://doi.org/10.1021/acschembio.0c00634",
+        "locator": "Figure 3 and Results: S1 substitution library"
+      }
+    ]
+  },
+  {
+    "abbreviation": "pSer",
+    "name": "L-O-phosphoserine",
+    "smiles": "N[C@@H](COP(=O)(O)O)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "pSer",
+    "references": [
+      {
+        "title": "Synthetic casein phosphopeptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2570211/",
+        "locator": "Synthetic α-S1 casein 106–119 substitutions"
+      }
+    ]
+  },
+  {
+    "abbreviation": "pThr",
+    "name": "L-O-phosphothreonine",
+    "smiles": "C[C@@H](OP(=O)(O)O)[C@H](N)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S); C3 R",
+    "reported_abbreviation": "pThr",
+    "references": [
+      {
+        "title": "Synthetic casein phosphopeptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2570211/",
+        "locator": "Synthetic α-S1 casein 106–119 substitutions"
+      }
+    ]
+  },
+  {
+    "abbreviation": "pTyr",
+    "name": "L-O-phosphotyrosine",
+    "smiles": "N[C@@H](Cc1ccc(OP(=O)(O)O)cc1)C(=O)O",
+    "alpha_cip": "S",
+    "stereo_label": "L; Cα (S)",
+    "reported_abbreviation": "pTyr",
+    "references": [
+      {
+        "title": "Synthetic casein phosphopeptides",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2570211/",
+        "locator": "Synthetic α-S1 casein 106–119 substitutions"
+      }
+    ]
+  }
+]

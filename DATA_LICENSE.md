@@ -1,5 +1,11 @@
 # Data provenance and publication status
 
+## Optional residue catalogs
+
+[79 literature-linked entries](examples/literature-amino-acids.json) and [62 related variants](examples/related-variants.json) contain chemical identifiers, structural representations, local labels and reference pointers. Reference titles are short lookup labels. The supplement links to related families only. The entries have been tested for parser compatibility, without independent verification of every source assignment. No paper text, figures, abstracts, assay records or local project-derived dictionary exports are included.
+
+The software MIT license does not grant rights in third-party publications or databases. No additional data license is granted here. Consult the linked sources for their own terms, including [NCBI policies](https://www.ncbi.nlm.nih.gov/home/about/policies/).
+
 ## Bundled synthetic demo
 
 [examples/PepSeMan.sdf](examples/PepSeMan.sdf) is a generated software test fixture. All 902 records carry `Synthetic Data = true`. The original 800 records (seed 20261124) use an artificial additive model with noise. The 102 additional records (seed 20261125) are two parents and their single-residue substitutions. Their simulated pChEMBL values use a series baseline with Gaussian noise and have no measured basis. The ChEMBL-style headings are for import compatibility. The IDs, targets and measurements are fictitious. Do not cite these measurements as experimental results or use them to validate biological predictions.
