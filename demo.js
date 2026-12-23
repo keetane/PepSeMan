@@ -1,4 +1,4 @@
-"use strict";
+import { compileSequence, findParts } from "./peptideSearch.js";
 const el = id => document.getElementById(id);
 function node(tag, text, cls) {
   const n = document.createElement(tag);
@@ -63,10 +63,10 @@ function table(host, columns, data, choose, selected) {
   if (!data.length) host.append(node("p", "No matches"));
   render();
 }
-function sequence(row, pos, mask = false) {
+function sequence(row, pos) {
   const span = node("span");
   [row.cap, ...row.tokens].forEach((token,i) => {
-    span.append(i === pos ? node("mark", mask ? "[X]" : token || "[H]") : token);
+    span.append(i === pos ? node("mark", token || "[H]") : token);
   });
   return span;
 }
@@ -74,29 +74,95 @@ function start({rows, pairs}, dictionary) {
   const query = el("query"), detail = el("detail"), groups = new Map();
   let view = "analysis", residue = "";
   const hidden = new Set();
+  const topology = r => (r.topology || "linear").replaceAll("_","-");
   const hasCode = (row, code) => row.cap === code || row.tokens.includes(code);
   for (const item of dictionary) item.count = rows.filter(row => hasCode(row,item.code)).length;
   rows.forEach((r,i) => Object.assign(r,{i,seq:r.cap+r.tokens.join(""),partners:[]}));
-  for (const [i,j,pos] of pairs) {
+  for (const [i,j,pos,partnerPos=pos] of pairs) {
     const a = rows[i], b = rows[j];
     const delta = a.assay === b.assay ? b.activity - a.activity : null;
-    a.partners.push({other:b,pos,delta});
-    b.partners.push({other:a,pos,delta:delta == null ? null : -delta});
+    a.partners.push({other:b,pos,partnerPos,delta});
+    b.partners.push({other:a,pos:partnerPos,partnerPos:pos,delta:delta == null ? null : -delta});
     if (!pos) continue;
-    const flip = a.tokens[pos-1] > b.tokens[pos-1];
+    const flip = a.tokens[pos-1] > b.tokens[partnerPos-1];
     const [from,to] = flip ? [b,a] : [a,b];
-    const pair = from.tokens[pos-1]+" : "+to.tokens[pos-1];
+    const [site, otherSite] = flip ? [partnerPos, pos] : [pos, partnerPos];
+    const pair = from.tokens[site-1]+" : "+to.tokens[otherSite-1];
     if (!groups.has(pair)) groups.set(pair,{pair,items:[]});
-    groups.get(pair).items.push({from,to,pos,delta:flip && delta != null ? -delta : delta});
+    groups.get(pair).items.push({from,to,pos:site,partnerPos:otherSite,delta:flip && delta != null ? -delta : delta});
   }
   const ranks = [...groups.values()];
-  for (const g of ranks) {
-    const ds = g.items.map(x=>x.delta).filter(x=>x!=null);
-    if (ds.length) Object.assign(g,{max:Math.max(...ds),min:Math.min(...ds),avg:ds.reduce((a,b)=>a+b,0)/ds.length});
+  const ic50 = r => 10 ** (9 - r.activity);
+  const metrics = {
+    "ΔpChEMBL": r => r.delta,
+    "ΔIC50 (nM)": r => r.delta == null ? null : ic50(r.to) - ic50(r.from),
+    "ΔMW": r => r.to.mw - r.from.mw
+  };
+  let metric = "ΔpChEMBL";
+  function summarize() {
+    for (const g of ranks) {
+      const ds = g.items.map(metrics[metric]).filter(x=>x!=null);
+      g.max = ds.length ? Math.max(...ds) : null;
+      g.min = ds.length ? Math.min(...ds) : null;
+      g.avg = ds.length ? ds.reduce((a,b)=>a+b,0)/ds.length : null;
+    }
   }
+  summarize();
   ranks.sort((a,b)=>b.items.length-a.items.length);
   rows.sort((a,b)=>b.partners.length-a.partners.length || a.id.localeCompare(b.id));
   el("count").textContent = rows.length+" peptides · "+pairs.length.toLocaleString("en-US")+" matched pairs";
+  const codes = [...new Set(ranks.flatMap(g => g.pair.split(" : ")))].sort();
+  const selectedColumns = new Set(["ΔpChEMBL"]);
+  let origin = "", convert = "", target = null;
+  function rankedPairs() {
+    if (!origin && !convert) return ranks;
+    const matches = (a,b) => (!origin || a === origin) && (!convert || b === convert);
+    return ranks.flatMap(group => {
+      const [a,b] = group.pair.split(" : ");
+      if (matches(a,b)) return [group];
+      if (!matches(b,a)) return [];
+      const negate = v => v == null ? null : -v;
+      return [{pair:b+" : "+a, max:negate(group.min), min:negate(group.max), avg:negate(group.avg),
+        items:group.items.map(({from,to,pos,partnerPos,delta}) => ({from:to,to:from,pos:partnerPos,partnerPos:pos,delta:negate(delta)}))}];
+    });
+  }
+  function rankFilters() {
+    const codesList = node("datalist");
+    codesList.id = "rank-codes";
+    codesList.append(...codes.map(code => new Option(code,code)));
+    el("options").append(codesList);
+    function field(label, value, update) {
+      const wrap = node("label", label+" "), input = node("input");
+      input.type = "text";
+      input.placeholder = "All";
+      input.value = value;
+      input.maxLength = 50;
+      input.spellcheck = false;
+      input.setAttribute("list",codesList.id);
+      input.setAttribute("aria-label",label);
+      input.oninput = () => { update(input.value.trim()); filter(true); };
+      wrap.append(input);
+      return wrap;
+    }
+    const swap = node("button","⇄","copy"), clear = node("button","Clear","copy");
+    swap.setAttribute("aria-label","Swap origin and convert");
+    swap.onclick = () => { [origin,convert] = [convert,origin]; filter(); };
+    clear.onclick = () => { origin = convert = ""; filter(); };
+    const picker = node("select");
+    picker.setAttribute("aria-label","Delta metric");
+    for (const name of Object.keys(metrics)) picker.append(new Option(name,name));
+    picker.value = metric;
+    picker.onchange = () => {
+      if (!selectedColumns.has(picker.value)) {
+        selectedColumns.delete(metric);
+        selectedColumns.add(picker.value);
+      }
+      metric = picker.value;
+      summarize();
+      filter();
+    };
+    el("options").append(field("Origin",origin,v=>origin=v),swap,field("Convert",convert,v=>convert=v),clear,picker);
+  }
   function show(row) {
     const box = node("div",undefined,"scroll");
     const title = node("h2",row.id+" · Parent scaffold");
@@ -105,23 +171,71 @@ function start({rows, pairs}, dictionary) {
     image.alt = row.id+" structure";
     image.src = "structures/"+row.i+".svg";
     change.id = "change";
-    function select({other,pos,delta}) {
+    function select({other,pos,partnerPos,delta}) {
       parent.replaceChildren(sequence(row,pos));
-      const token = r => pos ? r.tokens[pos-1] : r.cap || "[H]";
-      change.textContent = (pos ? "Position "+pos : "N-terminus")+" · "+token(row)+" → "+token(other)+" · ΔpChEMBL "+fmt(delta);
+      const token = (r,site) => site ? r.tokens[site-1] : r.cap || "[H]";
+      change.textContent = (pos ? "Position "+pos : "N-terminus")+" · "+token(row,pos)+" → "+token(other,partnerPos)+" · ΔpChEMBL "+fmt(delta);
     }
     detail.replaceChildren(title,parent,image,change,box);
     parent.textContent = row.seq;
     const data = row.partners.slice();
-    if (data.length) select(data[0]);
-    table(box,{"Partner":r=>r.other.id,"Sequence":r=>sequence(r.other,r.pos),"Site":r=>r.pos||"N-cap",
-      "pChEMBL":r=>fmt(r.other.activity),"ΔpChEMBL":r=>fmt(r.delta),"MW":r=>fmt(r.other.mw),"ΔMW":r=>fmt(r.other.mw-row.mw)},data,select,data[0]);
+    const chosen = data.find(item => item.other === target) ?? data[0];
+    target = null;
+    if (chosen) select(chosen);
+    table(box,{"Partner":r=>r.other.id,"Sequence":r=>sequence(r.other,r.partnerPos),"Site":r=>r.pos||"N-cap",
+      "pChEMBL":r=>fmt(r.other.activity),"ΔpChEMBL":r=>fmt(r.delta),"MW":r=>fmt(r.other.mw),"ΔMW":r=>fmt(r.other.mw-row.mw)},data,select,chosen);
+    const active = box.querySelector("tr.active");
+    if (active) box.scrollTop = Math.max(0,active.offsetTop - box.offsetTop - box.clientHeight / 2);
   }
   function showRank(group) {
     const box = node("div",undefined,"scroll");
-    detail.replaceChildren(node("h2",group.pair+" · "+group.items.length+" transformations"),node("p","Select a row to open the parent and its partners."),box);
-    table(box,{"Parent sequence":r=>sequence(r.from,r.pos,true),"Position":r=>r.pos,"Origin":r=>r.from.tokens[r.pos-1],
-      "Convert":r=>r.to.tokens[r.pos-1],"ΔpChEMBL":r=>fmt(r.delta),"ID":r=>r.from.id},group.items.slice(),r=>switchView("analysis",r.from.id));
+    const prefix = r => r.from.cap + r.from.tokens.slice(0, r.pos - 1).join("");
+    const width = group.items.reduce((max, r) => Math.max(max, prefix(r).length), 0);
+    function alignedSequence(r) {
+      const cell = node("span"), left = node("span", prefix(r));
+      left.style.display = "inline-block";
+      left.style.width = width + "ch";
+      left.style.textAlign = "right";
+      cell.append(left, node("mark", "[X]"), r.from.tokens.slice(r.pos).join(""));
+      return cell;
+    }
+    const fixed = {"Sequence":alignedSequence, "Position":r=>r.pos};
+    const columns = {
+      "Before pChEMBL":r=>fmt(r.from.activity), "After pChEMBL":r=>fmt(r.to.activity), "ΔpChEMBL":r=>fmt(r.delta),
+      "Before IC50 (nM)":r=>fmt(ic50(r.from)), "After IC50 (nM)":r=>fmt(ic50(r.to)),
+      "ΔIC50 (nM)":r=>r.delta == null ? "—" : fmt(ic50(r.to)-ic50(r.from)),
+      "Before MW":r=>fmt(r.from.mw), "After MW":r=>fmt(r.to.mw), "ΔMW":r=>fmt(r.to.mw-r.from.mw),
+      "Before ID":r=>r.from.id, "After ID":r=>r.to.id
+    };
+    const options = node("details",undefined,"rank-columns"), summary = node("summary");
+    const choices = node("div"), reset = node("button","Reset","copy");
+    options.append(summary,choices);
+    reset.onclick = () => {
+      selectedColumns.clear();
+      selectedColumns.add(metric);
+      render();
+    };
+    function render() {
+      summary.textContent = "Columns ("+selectedColumns.size+")";
+      const visible = Object.fromEntries(Object.entries(columns).filter(([name])=>selectedColumns.has(name)));
+      table(box,{...fixed,...visible},group.items.slice(),r=>{ target = r.to; switchView("analysis",r.from.id); });
+      for (const check of options.querySelectorAll("input")) check.checked = selectedColumns.has(check.value);
+    }
+    for (const name of Object.keys(columns)) {
+      const label = node("label"), check = node("input");
+      check.type = "checkbox";
+      check.value = name;
+      check.onchange = () => {
+        if (check.checked) selectedColumns.add(name); else selectedColumns.delete(name);
+        render();
+      };
+      label.append(check,name);
+      choices.append(label);
+    }
+    const heading = node("div",undefined,"transformation-heading");
+    heading.append(node("h2","Transformations · "+group.pair),reset,options);
+    detail.replaceChildren(heading,box);
+    render();
   }
   function blockImage(item) {
     const img = node("img",undefined,"block");
@@ -131,7 +245,7 @@ function start({rows, pairs}, dictionary) {
     img.loading = "lazy";
     return img;
   }
-  function peptideSequence(row, runs) {
+  function peptideSequence(row, runs, hits) {
     const cell = node("span"), copy = node("button","Copy","copy");
     cell.dataset.sort = row.seq;
     copy.setAttribute("aria-label","Copy sequence of "+row.id);
@@ -143,6 +257,11 @@ function start({rows, pairs}, dictionary) {
       } catch { copy.textContent = "Select text"; }
     };
     cell.append(copy);
+    if (hits) {
+      const tokens = row.cap ? [row.cap, ...row.tokens] : row.tokens;
+      tokens.forEach((token, i) => cell.append(hits.has(i) ? token : node("mark", token)));
+      return cell;
+    }
     const spans = [];
     let from = 0;
     for (const run of runs) {
@@ -159,11 +278,11 @@ function start({rows, pairs}, dictionary) {
     }
     return cell;
   }
-  function filter() {
+  function filter(keepInputs = false) {
     const ranking = view === "rank";
     const host = el("list");
     host.scrollTop = 0;
-    el("options").replaceChildren();
+    if (keepInputs !== true) el("options").replaceChildren();
     if (view === "dictionary") {
       const term = query.value.trim().toLowerCase();
       const items = dictionary.filter(r=>[r.name,r.kind,r.code,r.stereo].some(v=>v.toLowerCase().includes(term)));
@@ -179,10 +298,23 @@ function start({rows, pairs}, dictionary) {
       return runs.every(run => {const i=text.indexOf(run,start);start=i+run.length;return i>=0;});
     }
     if (view === "peptides") {
-      const items = rows.filter(r=>(!residue || hasCode(r,residue)) && (match(r.id)||match(r.seq)));
+      const useTokens = /[!?]/.test(query.value);
+      const idParts = query.value.includes("?") ? runs.map(run => Array.from(run)) : [];
+      const parts = useTokens ? compileSequence(query.value) : [];
+      const hits = new Map();
+      el("options").append(node("span", parts ? "* = any length · ? = one character or residue · !P = one residue except P" :
+        "Enter one residue after !, e.g. !P or ![Sar]."));
+      const items = rows.filter(r => {
+        if (residue && !hasCode(r, residue)) return false;
+        if (!useTokens) return match(r.id) || match(r.seq);
+        if (!parts) return false;
+        const found = findParts(r.cap ? [r.cap, ...r.tokens] : r.tokens, parts, Boolean(r.cap));
+        if (found) hits.set(r, found);
+        return found !== null || (idParts.length > 0 && findParts(Array.from(r.id), idParts) !== null);
+      });
       el("heading").textContent = "Peptides · "+items.length+" / "+rows.length;
-      const columns = {"ID":r=>r.id,"Sequence":r=>peptideSequence(r,runs),"nPairs":r=>r.partners.length,
-        "IC50 (nM)":r=>fmt(10**(9-r.activity)),"pChEMBL":r=>fmt(r.activity),"MW":r=>fmt(r.mw),"Length":r=>r.tokens.length};
+      const columns = {"ID":r=>r.id,"Sequence":r=>peptideSequence(r,runs,hits.get(r)),"nPairs":r=>r.partners.length,
+        "IC50 (nM)":r=>fmt(10**(9-r.activity)),"pChEMBL":r=>fmt(r.activity),"MW":r=>fmt(r.mw),"Length":r=>r.tokens.length,"Topology":topology};
       if (residue) {
         const clear = node("button",residue+" ×","copy");
         clear.onclick = () => { residue=""; filter(); };
@@ -203,10 +335,11 @@ function start({rows, pairs}, dictionary) {
       table(host,columns,items,r=>switchView("analysis",r.id));
       return;
     }
-    const data = ranking ? ranks.filter(r=>match(r.pair)) : rows.filter(r=>match(r.id)||match(r.seq));
+    if (ranking && keepInputs !== true) rankFilters();
+    const data = ranking ? rankedPairs().filter(r=>match(r.pair)) : rows.filter(r=>match(r.id)||match(r.seq));
     const choose = ranking ? showRank : show;
     const cols = ranking ? {"Pair":r=>r.pair,"Frequency":r=>r.items.length,"Δmax":r=>fmt(r.max),"Δmin":r=>fmt(r.min),"Avg":r=>fmt(r.avg)}
-      : {"ID":r=>r.id,"nPairs":r=>r.partners.length,"Sequence":r=>r.seq,"pChEMBL":r=>fmt(r.activity),"MW":r=>fmt(r.mw)};
+      : {"ID":r=>r.id,"nPairs":r=>r.partners.length,"Sequence":r=>r.seq,"Topology":topology,"pChEMBL":r=>fmt(r.activity),"MW":r=>fmt(r.mw)};
     table(el("list"),cols,data,choose,data[0]);
     el("list").scrollTop=0;
     if (data.length) choose(data[0]); else detail.replaceChildren();
@@ -217,7 +350,7 @@ function start({rows, pairs}, dictionary) {
     residue=code;
     query.value=value;
     query.placeholder=next === "rank" ? "Search transformation" : next === "dictionary" ?
-      "Search abbreviation, name or type" : "Search ID or sequence · * wildcard";
+      "Search abbreviation, name or type" : next === "peptides" ? "Search ID or sequence · * and ?" : "Search ID or sequence · * wildcard";
     el("heading").textContent=next === "rank" ? "Residue transformations" : "Peptides";
     document.querySelector(".layout").classList.toggle("single",next==="dictionary" || next==="peptides");
     for (const tab of tabs) el(tab).setAttribute("aria-pressed",String(tab===next));
@@ -230,6 +363,6 @@ function start({rows, pairs}, dictionary) {
   window.addEventListener("hashchange",openTab);
   openTab();
 }
-Promise.all(["demo.json","dictionary.json"].map(path=>fetch(path).then(r=>r.json())))
+Promise.all(["demo.json","dictionary.json"].map(path=>fetch(path+"?v=4").then(r=>r.json())))
   .then(([demo,dictionary])=>start(demo,dictionary))
   .catch(()=>{el("count").textContent="Demo unavailable. Reload the page to retry.";});
